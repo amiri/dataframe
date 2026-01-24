@@ -1,20 +1,22 @@
-{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE OverloadedStrings   #-}
+{-# LANGUAGE RecordWildCards     #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
 module Main where
 
-import qualified Data.Text as T
-import qualified Data.Vector as V
-import qualified Data.Vector.Unboxed as VU
-import qualified DataFrame as D
-import qualified DataFrame.Internal.Column as DI
+import qualified Data.Text                   as T
+import qualified Data.Vector                 as V
+import qualified Data.Vector.Unboxed         as VU
+import qualified DataFrame                   as D
+import qualified DataFrame.Internal.Column   as DI
 import qualified DataFrame.Operations.Typing as D
 
-import Data.Time
+import           Data.Time
 
 -- import           TestTree.HUnit
-import Test.Tasty
-import Test.Tasty.HUnit
+import           GenDataFrame                ()
+import           Test.Tasty
+import           Test.Tasty.HUnit
 
 import qualified Functions
 import qualified Monad
@@ -30,6 +32,7 @@ import qualified Operations.Merge
 import qualified Operations.ReadCsv
 import qualified Operations.Sort
 import qualified Operations.Statistics
+import qualified Operations.Subset
 import qualified Operations.Take
 import qualified Parquet
 

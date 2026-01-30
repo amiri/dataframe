@@ -1,23 +1,23 @@
-{-# LANGUAGE OverloadedStrings   #-}
-{-# LANGUAGE RecordWildCards     #-}
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE RecordWildCards #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
 module Main where
 
-import qualified Data.Text                   as T
-import qualified Data.Vector                 as V
-import qualified Data.Vector.Unboxed         as VU
-import qualified DataFrame                   as D
-import qualified DataFrame.Internal.Column   as DI
+import qualified Data.Text as T
+import qualified Data.Vector as V
+import qualified Data.Vector.Unboxed as VU
+import qualified DataFrame as D
+import qualified DataFrame.Internal.Column as DI
 import qualified DataFrame.Operations.Typing as D
 
-import           Data.Time
-import           GenDataFrame                ()
-import           Test.QuickCheck
+import Data.Time
+import GenDataFrame ()
+import Test.QuickCheck
 
 -- import           TestTree.HUnit
-import           Test.Tasty
-import           Test.Tasty.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 import qualified Functions
 import qualified Monad
@@ -795,7 +795,8 @@ parseBoolsWithoutSafeRead =
         beforeParse :: [T.Text]
         beforeParse = replicate 10 "true" ++ replicate 10 "false"
         expected = DI.UnboxedColumn $ VU.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseBoolsWithoutSafeRead"
             ( assertEqual
@@ -913,7 +914,8 @@ parseIntsWithoutSafeRead =
             , "50"
             ]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseIntsWithoutSafeRead"
             ( assertEqual
@@ -1041,7 +1043,8 @@ parseDoublesWithoutSafeRead =
             , "12.22222235049451"
             ]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseDoublesWithoutSafeRead"
             ( assertEqual
@@ -1089,7 +1092,8 @@ parseDatesWithoutSafeRead =
             , "2020-02-26"
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseDatesWithoutSafeRead"
             ( assertEqual
@@ -1175,7 +1179,8 @@ parseTextsWithoutSafeRead =
             , "Meowth, that's right!"
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseTextsWithoutSafeRead"
             ( assertEqual
@@ -1191,7 +1196,8 @@ parseBoolsAndEmptyStringsWithoutSafeRead =
         beforeParse :: [T.Text]
         beforeParse = replicate 10 "" ++ replicate 10 "true" ++ replicate 10 "false"
         expected = DI.OptionalColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseBoolsAndEmptyStringsWithoutSafeRead"
             ( assertEqual
@@ -1319,7 +1325,8 @@ parseIntsAndEmptyStringsWithoutSafeRead =
             , "50"
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseIntsAndEmptyStringsWithoutSafeRead"
             ( assertEqual
@@ -1457,7 +1464,8 @@ parseIntsAndDoublesAndEmptyStringsWithoutSafeRead =
             , "12.22222235049451"
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseIntsAndDoublesAndEmptyStringsWithoutSafeRead"
             ( assertEqual
@@ -1515,7 +1523,8 @@ parseDatesAndEmptyStringsWithoutSafeRead =
             , ""
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseDatesAndEmptyStringsWithoutSafeRead"
             ( assertEqual
@@ -1615,7 +1624,8 @@ parseTextsAndEmptyStringsWithoutSafeRead =
             , "Meowth, that's right!"
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseTextsAndEmptyStringsWithoutSafeRead"
             ( assertEqual
@@ -1631,7 +1641,8 @@ parseBoolsAndNullishStringsWithoutSafeRead =
         beforeParse :: [T.Text]
         beforeParse = replicate 10 "N/A" ++ replicate 10 "True" ++ replicate 10 "False"
         expected = DI.BoxedColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseBoolsAndNullishStringsWithoutSafeRead"
             ( assertEqual
@@ -1759,7 +1770,8 @@ parseIntsAndNullishStringsWithoutSafeRead =
             , "50"
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseIntsAndNullishStringsWithoutSafeRead"
             ( assertEqual
@@ -1897,7 +1909,8 @@ parseIntsAndDoublesAndNullishStringsWithoutSafeRead =
             , "12.22222235049451"
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseIntsAndDoublesAndNullishStringsWithoutSafeRead"
             ( assertEqual
@@ -2037,7 +2050,8 @@ parseIntsAndNullishAndEmptyStringsWithoutSafeRead =
             , ""
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseIntsAndNullishAndEmptyStringsWithoutSafeRead"
             ( assertEqual
@@ -2143,7 +2157,8 @@ parseTextsAndEmptyAndNullishStringsWithoutSafeRead =
             , "N/A"
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseTextsAndEmptyAndNullishStringsWithoutSafeRead"
             ( assertEqual
@@ -4631,7 +4646,8 @@ parseIntsAndDoublesAndEmptyStringsAsDoublesWithManyExamplesWithSafeReadOff =
             , "12.22222235049451"
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 30 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 30 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseIntsAndDoublesAndEmptyStringsAsDoublesWithManyExamplesWithSafeReadOff"
             ( assertEqual
@@ -4969,7 +4985,8 @@ parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithManyExamplesWithSafeRe
             , "12.22222235049451"
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
-        actual = D.parseDefault [] 30 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
+        actual =
+            D.parseDefault [] 30 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
      in testCase
             "parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithManyExamplesWithSafeReadOff"
             ( assertEqual

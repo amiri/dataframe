@@ -2,10 +2,14 @@
 
 module Operations.Subset where
 
-import DataFrame.Internal.DataFrame
-import qualified DataFrame.Operations.Core as D
-import qualified DataFrame.Operations.Subset as D
-import System.Random
+import           DataFrame.Internal.DataFrame
+import qualified DataFrame.Operations.Core    as D
+import qualified DataFrame.Operations.Subset  as D
+import           System.Random
+
+import           GenDataFrame                 ()
+import           Test.Tasty
+import           Test.Tasty.QuickCheck
 
 prop_dropZero :: DataFrame -> Bool
 prop_dropZero df = D.drop 0 df == df
@@ -75,21 +79,22 @@ prop_sampleEmptyApprox df =
         sampled = D.sample gen 0.0 df
      in fst (dataframeDimensions sampled) == 0
 
-tests =
-    [ prop_dropZero
-    , prop_takeZero
-    , prop_takeAll
-    , prop_dropAll
-    , prop_takeLastZero
-    , prop_dropLastZero
-    , prop_takeLastAll
-    , prop_dropLastAll
-    , prop_rangeEmpty
-    , prop_rangeFull
-    , prop_selectAll
-    , prop_selectEmpty
-    , prop_excludeEmpty
-    , prop_excludeAll
-    , prop_cubePreservesSmall
-    , prop_sampleEmptyApprox
+tests :: TestTree
+tests = testGroup "DataFrame.Operations.Subset tests"
+    [ testProperty "dropZero" prop_dropZero
+    , testProperty "takeZero" prop_takeZero
+    , testProperty "takeAll" prop_takeAll
+    , testProperty "dropAll" prop_dropAll
+    , testProperty "takeLastZero" prop_takeLastZero
+    , testProperty "dropLastZero" prop_dropLastZero
+    , testProperty "takeLastAll" prop_takeLastAll
+    , testProperty "dropLastAll" prop_dropLastAll
+    , testProperty "rangeEmpty" prop_rangeEmpty
+    , testProperty "rangeFull" prop_rangeFull
+    , testProperty "selectAll" prop_selectAll
+    , testProperty "selectEmpty" prop_selectEmpty
+    , testProperty "excludeEmpty" prop_excludeEmpty
+    , testProperty "excludeAll" prop_excludeAll
+    , testProperty "cubePreservesSmall" prop_cubePreservesSmall
+    , testProperty "sampleEmptyApprox" prop_sampleEmptyApprox
     ]

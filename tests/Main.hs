@@ -12,9 +12,10 @@ import qualified DataFrame.Internal.Column   as DI
 import qualified DataFrame.Operations.Typing as D
 
 import           Data.Time
+import           GenDataFrame                ()
+import           Test.QuickCheck
 
 -- import           TestTree.HUnit
-import           GenDataFrame                ()
 import           Test.Tasty
 import           Test.Tasty.HUnit
 
@@ -5106,7 +5107,7 @@ propertyTests :: TestTree
 propertyTests = testGroup "Property Tests" propertyTestList
 
 propertyTestList :: [TestTree]
-propertyTestList = [Monad.tests]
+propertyTestList = [Operations.Subset.tests, Monad.tests]
 
 unitTests :: TestTree
 unitTests = testGroup "Unit Tests" unitTestList

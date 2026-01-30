@@ -3,7 +3,7 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
--- Test fixtures inspired by csv-spectrum (https://github.com/max-mapper/csv-spectrum)
+-- TestTree fixtures inspired by csv-spectrum (https://github.com/max-mapper/csv-spectrum)
 
 module Operations.ReadCsv where
 
@@ -27,7 +27,8 @@ import DataFrame.Internal.DataFrame (
  )
 import System.Directory (removeFile)
 import System.IO (IOMode (..), withFile)
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 import Type.Reflection (typeRep)
 
 fixtureDir :: FilePath
@@ -93,8 +94,8 @@ getRowEscaped sep df i = V.ifoldr go [] (columns df)
                     Nothing -> ""
         Nothing -> acc
 
-testFastCsv :: String -> FilePath -> Test
-testFastCsv name csvPath = TestLabel ("fast_roundtrip_" <> name) $ TestCase $ do
+testFastCsv :: String -> FilePath -> TestTree
+testFastCsv name csvPath = testCase ("fast_roundtrip_" <> name) $ do
     dfOriginal <- D.fastReadCsvUnstable csvPath
     let tempPath = tempDir <> "temp_fast_" <> name <> ".csv"
     prettyPrintCsv tempPath dfOriginal
@@ -105,8 +106,8 @@ testFastCsv name csvPath = TestLabel ("fast_roundtrip_" <> name) $ TestCase $ do
         dfRoundtrip
     removeFile tempPath
 
-testTsv :: String -> FilePath -> Test
-testTsv name tsvPath = TestLabel ("roundtrip_tsv_" <> name) $ TestCase $ do
+testTsv :: String -> FilePath -> TestTree
+testTsv name tsvPath = testCase ("roundtrip_tsv_" <> name) $ do
     dfOriginal <- D.readTsvUnstable tsvPath
     let tempPath = tempDir <> "temp_" <> name <> ".tsv"
     prettyPrintTsv tempPath dfOriginal
@@ -119,39 +120,41 @@ testTsv name tsvPath = TestLabel ("roundtrip_tsv_" <> name) $ TestCase $ do
 
 -- Individual round-trip test cases for each fixture
 
-testSimpleFast :: Test
+testSimpleFast :: TestTree
 testSimpleFast = testFastCsv "simple" (fixtureDir <> "simple.csv")
 
-testCommaInQuotesFast :: Test
+testCommaInQuotesFast :: TestTree
 testCommaInQuotesFast = testFastCsv "comma_in_quotes" (fixtureDir <> "comma_in_quotes.csv")
 
-testEscapedQuotesFast :: Test
+testEscapedQuotesFast :: TestTree
 testEscapedQuotesFast = testFastCsv "escaped_quotes" (fixtureDir <> "escaped_quotes.csv")
 
-testNewlinesFast :: Test
+testNewlinesFast :: TestTree
 testNewlinesFast = testFastCsv "newlines" (fixtureDir <> "newlines.csv")
 
-testUtf8Fast :: Test
+testUtf8Fast :: TestTree
 testUtf8Fast = testFastCsv "utf8" (fixtureDir <> "utf8.csv")
 
-testQuotesAndNewlinesFast :: Test
+testQuotesAndNewlinesFast :: TestTree
 testQuotesAndNewlinesFast = testFastCsv "quotes_and_newlines" (fixtureDir <> "quotes_and_newlines.csv")
 
-testEmptyValuesFast :: Test
+testEmptyValuesFast :: TestTree
 testEmptyValuesFast = testFastCsv "empty_values" (fixtureDir <> "empty_values.csv")
 
-testJsonDataFast :: Test
+testJsonDataFast :: TestTree
 testJsonDataFast = testFastCsv "json_data" (fixtureDir <> "json_data.csv")
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ testSimpleFast
-    , testCommaInQuotesFast
-    , testQuotesAndNewlinesFast
-    , testEscapedQuotesFast
-    , testNewlinesFast
-    , testUtf8Fast
-    , testQuotesAndNewlinesFast
-    , testEmptyValuesFast
-    , testJsonDataFast
-    ]
+    testGroup
+        "DataFrame.Operations.ReadCsv tests"
+        [ testSimpleFast
+        , testCommaInQuotesFast
+        , testQuotesAndNewlinesFast
+        , testEscapedQuotesFast
+        , testNewlinesFast
+        , testUtf8Fast
+        , testQuotesAndNewlinesFast
+        , testEmptyValuesFast
+        , testJsonDataFast
+        ]

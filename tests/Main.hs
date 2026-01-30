@@ -9,12 +9,15 @@ import qualified Data.Vector.Unboxed as VU
 import qualified DataFrame as D
 import qualified DataFrame.Internal.Column as DI
 import qualified DataFrame.Operations.Typing as D
-import qualified System.Exit as Exit
 
 import Data.Time
-import Test.HUnit
+
+-- import           TestTree.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 import qualified Functions
+import qualified Monad
 import qualified Operations.Aggregations
 import qualified Operations.Apply
 import qualified Operations.Core
@@ -38,21 +41,29 @@ testData =
         ]
 
 -- Dimensions
-correctDimensions :: Test
-correctDimensions = TestCase (assertEqual "should be (26, 2)" (26, 2) (D.dimensions testData))
+correctDimensions :: TestTree
+correctDimensions =
+    testCase
+        "correctDimensions"
+        (assertEqual "should be (26, 2)" (26, 2) (D.dimensions testData))
 
-emptyDataframeDimensions :: Test
-emptyDataframeDimensions = TestCase (assertEqual "should be (0, 0)" (0, 0) (D.dimensions D.empty))
+emptyDataframeDimensions :: TestTree
+emptyDataframeDimensions =
+    testCase
+        "emptyDataframeDimensions"
+        (assertEqual "should be (0, 0)" (0, 0) (D.dimensions D.empty))
 
-dimensionsTest :: [Test]
+dimensionsTest :: TestTree
 dimensionsTest =
-    [ TestLabel "dimensions_correctDimensions" correctDimensions
-    , TestLabel "dimensions_emptyDataframeDimensions" emptyDataframeDimensions
-    ]
+    testGroup
+        "dimensions"
+        [ correctDimensions
+        , emptyDataframeDimensions
+        ]
 
 -- PARSING TESTS
 ------- 1. SIMPLE CASES
-parseBools :: Test
+parseBools :: TestTree
 parseBools =
     let afterParse :: [Bool]
         afterParse = [True, True, True] ++ [False, False, False]
@@ -60,14 +71,15 @@ parseBools =
         beforeParse = ["True", "true", "TRUE"] ++ ["False", "false", "FALSE"]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseBools"
             ( assertEqual
                 "Correctly parses Bools without missing values as UnboxedColumn of Bools"
                 expected
                 actual
             )
 
-parseInts :: Test
+parseInts :: TestTree
 parseInts =
     let afterParse :: [Int]
         afterParse = [1 .. 50]
@@ -75,14 +87,15 @@ parseInts =
         beforeParse = T.pack . show <$> [1 .. 50]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseInts"
             ( assertEqual
                 "Correctly parses Ints without missing values as UnboxedColumn of Ints"
                 expected
                 actual
             )
 
-parseDoubles :: Test
+parseDoubles :: TestTree
 parseDoubles =
     let afterParse :: [Double]
         afterParse = [1.0 .. 50.0] ++ [3.14, 2.22, 8.55, 23.3, 12.22222235049450945049504950]
@@ -92,14 +105,15 @@ parseDoubles =
                 <$> [1.0 .. 50.0] ++ [3.14, 2.22, 8.55, 23.3, 12.22222235049450945049504950]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseDoubles"
             ( assertEqual
                 "Correctly parses Doubles without missing values as UnboxedColumn of Doubles"
                 expected
                 actual
             )
 
-parseDates :: Test
+parseDates :: TestTree
 parseDates =
     let afterParse :: [Day]
         afterParse =
@@ -139,14 +153,15 @@ parseDates =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseDates"
             ( assertEqual
                 "Correctly parses Dates without missing values as BoxedColumn of Days"
                 expected
                 actual
             )
 
-parseTexts :: Test
+parseTexts :: TestTree
 parseTexts =
     let afterParse :: [T.Text]
         afterParse =
@@ -224,7 +239,8 @@ parseTexts =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseTexts"
             ( assertEqual
                 "Correctly parses Text without missing values as BoxedColumn of Text"
                 expected
@@ -232,7 +248,7 @@ parseTexts =
             )
 
 --- 2. COMBINATION CASES
-parseBoolsAndIntsAsTexts :: Test
+parseBoolsAndIntsAsTexts :: TestTree
 parseBoolsAndIntsAsTexts =
     let afterParse :: [T.Text]
         afterParse = ["True", "true", "TRUE"] ++ ["False", "false", "FALSE"] ++ ["1", "0", "1"]
@@ -240,14 +256,15 @@ parseBoolsAndIntsAsTexts =
         beforeParse = ["True", "true", "TRUE"] ++ ["False", "false", "FALSE"] ++ ["1", "0", "1"]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseBoolsAndIntsAsTexts"
             ( assertEqual
                 "Correctly parses mixture of Bools and Ints as Text"
                 expected
                 actual
             )
 
-parseIntsAndDoublesAsDoubles :: Test
+parseIntsAndDoublesAsDoubles :: TestTree
 parseIntsAndDoublesAsDoubles =
     let afterParse :: [Double]
         afterParse =
@@ -467,14 +484,15 @@ parseIntsAndDoublesAsDoubles =
             ]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAsDoubles"
             ( assertEqual
                 "Correctly parses a mixture of Ints and Doubles as UnboxedColumn of Doubles"
                 expected
                 actual
             )
 
-parseIntsAndDatesAsTexts :: Test
+parseIntsAndDatesAsTexts :: TestTree
 parseIntsAndDatesAsTexts =
     let afterParse :: [T.Text]
         afterParse =
@@ -562,14 +580,15 @@ parseIntsAndDatesAsTexts =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDatesAsTexts"
             ( assertEqual
                 "Correctly parses a mixture of Ints and Dates as BoxedColumn of Texts"
                 expected
                 actual
             )
 
-parseTextsAndDoublesAsTexts :: Test
+parseTextsAndDoublesAsTexts :: TestTree
 parseTextsAndDoublesAsTexts =
     let afterParse :: [T.Text]
         afterParse =
@@ -701,14 +720,15 @@ parseTextsAndDoublesAsTexts =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseTextsAndDoublesAsTexts"
             ( assertEqual
                 "Correctly parses a mixture of Texts and Doubles as BoxedColumn of Texts"
                 expected
                 actual
             )
 
-parseDatesAndTextsAsTexts :: Test
+parseDatesAndTextsAsTexts :: TestTree
 parseDatesAndTextsAsTexts =
     let afterParse :: [T.Text]
         afterParse =
@@ -754,7 +774,8 @@ parseDatesAndTextsAsTexts =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseDatesAndTextsAsTexts"
             ( assertEqual
                 "Correctly parses a mixture of Dates and Texts as BoxedColumn of Texts"
                 expected
@@ -763,7 +784,7 @@ parseDatesAndTextsAsTexts =
 
 -- 3A. PARSING WITH SAFEREAD OFF
 
-parseBoolsWithoutSafeRead :: Test
+parseBoolsWithoutSafeRead :: TestTree
 parseBoolsWithoutSafeRead =
     let afterParse :: [Bool]
         afterParse = replicate 10 True ++ replicate 10 False
@@ -771,14 +792,15 @@ parseBoolsWithoutSafeRead =
         beforeParse = replicate 10 "true" ++ replicate 10 "false"
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseBoolsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Bools without missing values as UnboxedColumn of Bools, when safeRead is off"
                 expected
                 actual
             )
 
-parseIntsWithoutSafeRead :: Test
+parseIntsWithoutSafeRead :: TestTree
 parseIntsWithoutSafeRead =
     let afterParse :: [Int]
         afterParse =
@@ -888,14 +910,15 @@ parseIntsWithoutSafeRead =
             ]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Ints without missing values as UnboxedColumn of Ints, when safeRead is off"
                 expected
                 actual
             )
 
-parseDoublesWithoutSafeRead :: Test
+parseDoublesWithoutSafeRead :: TestTree
 parseDoublesWithoutSafeRead =
     let afterParse :: [Double]
         afterParse =
@@ -1015,14 +1038,15 @@ parseDoublesWithoutSafeRead =
             ]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseDoublesWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Doubles without missing values as UnboxedColumn of Doubles, when safeRead is off"
                 expected
                 actual
             )
 
-parseDatesWithoutSafeRead :: Test
+parseDatesWithoutSafeRead :: TestTree
 parseDatesWithoutSafeRead =
     let afterParse :: [Day]
         afterParse =
@@ -1062,14 +1086,15 @@ parseDatesWithoutSafeRead =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseDatesWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Dates without missing values as BoxedColumn of Days"
                 expected
                 actual
             )
 
-parseTextsWithoutSafeRead :: Test
+parseTextsWithoutSafeRead :: TestTree
 parseTextsWithoutSafeRead =
     let afterParse :: [T.Text]
         afterParse =
@@ -1147,14 +1172,15 @@ parseTextsWithoutSafeRead =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseTextsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Text without missing values as BoxedColumn of Text"
                 expected
                 actual
             )
 
-parseBoolsAndEmptyStringsWithoutSafeRead :: Test
+parseBoolsAndEmptyStringsWithoutSafeRead :: TestTree
 parseBoolsAndEmptyStringsWithoutSafeRead =
     let afterParse :: [Maybe Bool]
         afterParse = replicate 10 Nothing ++ replicate 10 (Just True) ++ replicate 10 (Just False)
@@ -1162,14 +1188,15 @@ parseBoolsAndEmptyStringsWithoutSafeRead =
         beforeParse = replicate 10 "" ++ replicate 10 "true" ++ replicate 10 "false"
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseBoolsAndEmptyStringsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Bools and empty Strings as OptionalColumn of Bools, when safeRead is off"
                 expected
                 actual
             )
 
-parseIntsAndEmptyStringsWithoutSafeRead :: Test
+parseIntsAndEmptyStringsWithoutSafeRead :: TestTree
 parseIntsAndEmptyStringsWithoutSafeRead =
     let afterParse :: [Maybe Int]
         afterParse =
@@ -1289,14 +1316,15 @@ parseIntsAndEmptyStringsWithoutSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndEmptyStringsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Ints and empty strings as OptionalColumn of Ints, when safeRead is off"
                 expected
                 actual
             )
 
-parseIntsAndDoublesAndEmptyStringsWithoutSafeRead :: Test
+parseIntsAndDoublesAndEmptyStringsWithoutSafeRead :: TestTree
 parseIntsAndDoublesAndEmptyStringsWithoutSafeRead =
     let afterParse :: [Maybe Double]
         afterParse =
@@ -1426,14 +1454,15 @@ parseIntsAndDoublesAndEmptyStringsWithoutSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAndEmptyStringsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses combination of Ints, Doubles and empty strings as OptionalColumn of Doubles, when safeRead is off"
                 expected
                 actual
             )
 
-parseDatesAndEmptyStringsWithoutSafeRead :: Test
+parseDatesAndEmptyStringsWithoutSafeRead :: TestTree
 parseDatesAndEmptyStringsWithoutSafeRead =
     let afterParse :: [Maybe Day]
         afterParse =
@@ -1483,14 +1512,15 @@ parseDatesAndEmptyStringsWithoutSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseDatesAndEmptyStringsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Dates and Empty Strings as OptionalColumn of Dates, with safeRead off"
                 expected
                 actual
             )
 
-parseTextsAndEmptyStringsWithoutSafeRead :: Test
+parseTextsAndEmptyStringsWithoutSafeRead :: TestTree
 parseTextsAndEmptyStringsWithoutSafeRead =
     let afterParse :: [Maybe T.Text]
         afterParse =
@@ -1582,14 +1612,15 @@ parseTextsAndEmptyStringsWithoutSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseTextsAndEmptyStringsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Texts and Empty Strings as OptionalColumn of Text, with safeRead off"
                 expected
                 actual
             )
 
-parseBoolsAndNullishStringsWithoutSafeRead :: Test
+parseBoolsAndNullishStringsWithoutSafeRead :: TestTree
 parseBoolsAndNullishStringsWithoutSafeRead =
     let afterParse :: [T.Text]
         afterParse = replicate 10 "N/A" ++ replicate 10 "True" ++ replicate 10 "False"
@@ -1597,14 +1628,15 @@ parseBoolsAndNullishStringsWithoutSafeRead =
         beforeParse = replicate 10 "N/A" ++ replicate 10 "True" ++ replicate 10 "False"
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseBoolsAndNullishStringsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Bools with nullish values as BoxedColumn of Texts, when safeRead is off"
                 expected
                 actual
             )
 
-parseIntsAndNullishStringsWithoutSafeRead :: Test
+parseIntsAndNullishStringsWithoutSafeRead :: TestTree
 parseIntsAndNullishStringsWithoutSafeRead =
     let afterParse :: [T.Text]
         afterParse =
@@ -1724,14 +1756,15 @@ parseIntsAndNullishStringsWithoutSafeRead =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndNullishStringsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Ints with nullish values as BoxedColumn of Texts, when safeRead is off"
                 expected
                 actual
             )
 
-parseIntsAndDoublesAndNullishStringsWithoutSafeRead :: Test
+parseIntsAndDoublesAndNullishStringsWithoutSafeRead :: TestTree
 parseIntsAndDoublesAndNullishStringsWithoutSafeRead =
     let afterParse :: [T.Text]
         afterParse =
@@ -1861,14 +1894,15 @@ parseIntsAndDoublesAndNullishStringsWithoutSafeRead =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAndNullishStringsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses combination of Ints, Doubles and empty strings as OptionalColumn of Doubles, when safeRead is off"
                 expected
                 actual
             )
 
-parseIntsAndNullishAndEmptyStringsWithoutSafeRead :: Test
+parseIntsAndNullishAndEmptyStringsWithoutSafeRead :: TestTree
 parseIntsAndNullishAndEmptyStringsWithoutSafeRead =
     let afterParse :: [Maybe T.Text]
         afterParse =
@@ -2000,14 +2034,15 @@ parseIntsAndNullishAndEmptyStringsWithoutSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndNullishAndEmptyStringsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Ints with nullish values AND empty strings as OptionalColumn of Texts, when safeRead is off"
                 expected
                 actual
             )
 
-parseTextsAndEmptyAndNullishStringsWithoutSafeRead :: Test
+parseTextsAndEmptyAndNullishStringsWithoutSafeRead :: TestTree
 parseTextsAndEmptyAndNullishStringsWithoutSafeRead =
     let afterParse :: [Maybe T.Text]
         afterParse =
@@ -2105,7 +2140,8 @@ parseTextsAndEmptyAndNullishStringsWithoutSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseTextsAndEmptyAndNullishStringsWithoutSafeRead"
             ( assertEqual
                 "Correctly parses Texts and Empty Strings as OptionalColumn of Text, with safeRead off"
                 expected
@@ -2113,7 +2149,7 @@ parseTextsAndEmptyAndNullishStringsWithoutSafeRead =
             )
 
 -- 3B. PARSING WITH SAFEREAD ON
-parseBoolsAndEmptyStringsWithSafeRead :: Test
+parseBoolsAndEmptyStringsWithSafeRead :: TestTree
 parseBoolsAndEmptyStringsWithSafeRead =
     let afterParse :: [Maybe Bool]
         afterParse = replicate 10 Nothing ++ replicate 10 (Just True)
@@ -2121,14 +2157,15 @@ parseBoolsAndEmptyStringsWithSafeRead =
         beforeParse = replicate 10 "" ++ replicate 10 "true"
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseBoolsAndEmptyStringsWithSafeRead"
             ( assertEqual
                 "Correctly parses Bools and empty strings as OptionalColumn of Bools, when safeRead is on"
                 expected
                 actual
             )
 
-parseIntsAndEmptyStringsWithSafeRead :: Test
+parseIntsAndEmptyStringsWithSafeRead :: TestTree
 parseIntsAndEmptyStringsWithSafeRead =
     let afterParse :: [Maybe Int]
         afterParse =
@@ -2248,14 +2285,15 @@ parseIntsAndEmptyStringsWithSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndEmptyStringsWithSafeRead"
             ( assertEqual
                 "Correctly parses Ints and empty strings as OptionalColumn of Ints, when safeRead is on"
                 expected
                 actual
             )
 
-parseIntsAndDoublesAndEmptyStringsWithSafeRead :: Test
+parseIntsAndDoublesAndEmptyStringsWithSafeRead :: TestTree
 parseIntsAndDoublesAndEmptyStringsWithSafeRead =
     let afterParse :: [Maybe Double]
         afterParse =
@@ -2385,14 +2423,15 @@ parseIntsAndDoublesAndEmptyStringsWithSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAndEmptyStringsWithSafeRead"
             ( assertEqual
                 "Correctly parses combination of Ints, Doubles and empty strings as OptionalColumn of Doubles, when safeRead is on"
                 expected
                 actual
             )
 
-parseDatesAndEmptyStringsWithSafeRead :: Test
+parseDatesAndEmptyStringsWithSafeRead :: TestTree
 parseDatesAndEmptyStringsWithSafeRead =
     let afterParse :: [Maybe Day]
         afterParse =
@@ -2442,14 +2481,15 @@ parseDatesAndEmptyStringsWithSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseDatesAndEmptyStringsWithSafeRead"
             ( assertEqual
                 "Correctly parses Dates and Empty Strings as OptionalColumn of Dates, with safeRead on"
                 expected
                 actual
             )
 
-parseTextsAndEmptyStringsWithSafeRead :: Test
+parseTextsAndEmptyStringsWithSafeRead :: TestTree
 parseTextsAndEmptyStringsWithSafeRead =
     let afterParse :: [Maybe T.Text]
         afterParse =
@@ -2541,14 +2581,15 @@ parseTextsAndEmptyStringsWithSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseTextsAndEmptyStringsWithSafeRead"
             ( assertEqual
                 "Correctly parses Texts and Empty Strings as OptionalColumn of Text, with safeRead on"
                 expected
                 actual
             )
 
-parseIntsAndNullishStringsWithSafeRead :: Test
+parseIntsAndNullishStringsWithSafeRead :: TestTree
 parseIntsAndNullishStringsWithSafeRead =
     let afterParse :: [Maybe Int]
         afterParse =
@@ -2668,14 +2709,15 @@ parseIntsAndNullishStringsWithSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndNullishStringsWithSafeRead"
             ( assertEqual
                 "Correctly parses Ints with nullish values as OptionalColumn of Ints, when safeRead is on"
                 expected
                 actual
             )
 
-parseIntsAndDoublesAndNullishStringsWithSafeRead :: Test
+parseIntsAndDoublesAndNullishStringsWithSafeRead :: TestTree
 parseIntsAndDoublesAndNullishStringsWithSafeRead =
     let afterParse :: [Maybe Double]
         afterParse =
@@ -2805,14 +2847,15 @@ parseIntsAndDoublesAndNullishStringsWithSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAndNullishStringsWithSafeRead"
             ( assertEqual
                 "Correctly parses combination of Ints, Doubles and empty strings as OptionalColumn of Doubles, when safeRead is off"
                 expected
                 actual
             )
 
-parseIntsAndNullishAndEmptyStringsWithSafeRead :: Test
+parseIntsAndNullishAndEmptyStringsWithSafeRead :: TestTree
 parseIntsAndNullishAndEmptyStringsWithSafeRead =
     let afterParse :: [Maybe Int]
         afterParse =
@@ -2944,14 +2987,15 @@ parseIntsAndNullishAndEmptyStringsWithSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndNullishAndEmptyStringsWithSafeRead"
             ( assertEqual
                 "Correctly parses Ints with nullish values AND empty strings as OptionalColumn of Ints, when safeRead is on"
                 expected
                 actual
             )
 
-parseIntsAndDoublesAndNullishAndEmptyStringsWithSafeRead :: Test
+parseIntsAndDoublesAndNullishAndEmptyStringsWithSafeRead :: TestTree
 parseIntsAndDoublesAndNullishAndEmptyStringsWithSafeRead =
     let afterParse :: [Maybe Double]
         afterParse =
@@ -3041,14 +3085,15 @@ parseIntsAndDoublesAndNullishAndEmptyStringsWithSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAndNullishAndEmptyStringsWithSafeRead"
             ( assertEqual
                 "Correctly parses Ints and Doubles with nullish values AND empty strings as OptionalColumn of Doubles, when safeRead is on"
                 expected
                 actual
             )
 
-parseTextsAndEmptyAndNullishStringsWithSafeRead :: Test
+parseTextsAndEmptyAndNullishStringsWithSafeRead :: TestTree
 parseTextsAndEmptyAndNullishStringsWithSafeRead =
     let afterParse :: [Maybe T.Text]
         afterParse =
@@ -3146,7 +3191,8 @@ parseTextsAndEmptyAndNullishStringsWithSafeRead =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseTextsAndEmptyAndNullishStringsWithSafeRead"
             ( assertEqual
                 "Correctly parses Texts and Empty Strings as OptionalColumn of Text, with safeRead off"
                 expected
@@ -3154,7 +3200,7 @@ parseTextsAndEmptyAndNullishStringsWithSafeRead =
             )
 
 -- 4. PARSING SHOULD NOT DEPEND ON THE NUMBER OF EXAMPLES.
-parseBoolsWithOneExample :: Test
+parseBoolsWithOneExample :: TestTree
 parseBoolsWithOneExample =
     let afterParse :: [Bool]
         afterParse = False : replicate 50 True
@@ -3162,14 +3208,15 @@ parseBoolsWithOneExample =
         beforeParse = "false" : replicate 50 "true"
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 1 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseBoolsWithOneExample"
             ( assertEqual
                 "Correctly parses Bools without missing values as UnboxedColumn of Ints with only one example"
                 expected
                 actual
             )
 
-parseBoolsWithManyExamples :: Test
+parseBoolsWithManyExamples :: TestTree
 parseBoolsWithManyExamples =
     let afterParse :: [Bool]
         afterParse = False : replicate 50 True
@@ -3177,14 +3224,15 @@ parseBoolsWithManyExamples =
         beforeParse = "false" : replicate 50 "true"
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 49 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseBoolsWithManyExamples"
             ( assertEqual
                 "Correctly parses Bools without missing values as UnboxedColumn of Ints with only one example"
                 expected
                 actual
             )
 
-parseIntsWithOneExample :: Test
+parseIntsWithOneExample :: TestTree
 parseIntsWithOneExample =
     let afterParse :: [Int]
         afterParse =
@@ -3294,14 +3342,15 @@ parseIntsWithOneExample =
             ]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 1 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsWithOneExample"
             ( assertEqual
                 "Correctly parses Ints without missing values as UnboxedColumn of Ints with only one example"
                 expected
                 actual
             )
 
-parseIntsWithTwentyFiveExamples :: Test
+parseIntsWithTwentyFiveExamples :: TestTree
 parseIntsWithTwentyFiveExamples =
     let afterParse :: [Int]
         afterParse =
@@ -3411,14 +3460,15 @@ parseIntsWithTwentyFiveExamples =
             ]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 25 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsWithTwentyFiveExamples"
             ( assertEqual
                 "Correctly parses Ints without missing values as UnboxedColumn of Ints with some examples"
                 expected
                 actual
             )
 
-parseIntsWithFortyNineExamples :: Test
+parseIntsWithFortyNineExamples :: TestTree
 parseIntsWithFortyNineExamples =
     let afterParse :: [Int]
         afterParse =
@@ -3528,14 +3578,15 @@ parseIntsWithFortyNineExamples =
             ]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 49 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsWithFortyNineExamples"
             ( assertEqual
                 "Correctly parses Ints without missing values as UnboxedColumn of Ints with many examples"
                 expected
                 actual
             )
 
-parseDatesWithOneExample :: Test
+parseDatesWithOneExample :: TestTree
 parseDatesWithOneExample =
     let afterParse :: [Day]
         afterParse =
@@ -3575,14 +3626,15 @@ parseDatesWithOneExample =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 1 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseDatesWithOneExample"
             ( assertEqual
                 "Correctly parses Dates without missing values as BoxedColumn of Days with only one example"
                 expected
                 actual
             )
 
-parseDatesWithFifteenExamples :: Test
+parseDatesWithFifteenExamples :: TestTree
 parseDatesWithFifteenExamples =
     let afterParse :: [Day]
         afterParse =
@@ -3622,14 +3674,15 @@ parseDatesWithFifteenExamples =
             ]
         expected = DI.BoxedColumn $ V.fromList afterParse
         actual = D.parseDefault 15 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseDatesWithFifteenExamples"
             ( assertEqual
                 "Correctly parses Dates without missing values as BoxedColumn of Days with many examples"
                 expected
                 actual
             )
 
-parseIntsAndDoublesAsDoublesWithOneExample :: Test
+parseIntsAndDoublesAsDoublesWithOneExample :: TestTree
 parseIntsAndDoublesAsDoublesWithOneExample =
     let afterParse :: [Double]
         afterParse =
@@ -3849,14 +3902,15 @@ parseIntsAndDoublesAsDoublesWithOneExample =
             ]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 1 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAsDoublesWithOneExample"
             ( assertEqual
                 "Correctly parses a mixture of Ints and Doubles as UnboxedColumn of Doubles with just one example"
                 expected
                 actual
             )
 
-parseIntsAndDoublesAsDoublesWithManyExamples :: Test
+parseIntsAndDoublesAsDoublesWithManyExamples :: TestTree
 parseIntsAndDoublesAsDoublesWithManyExamples =
     let afterParse :: [Double]
         afterParse =
@@ -4076,14 +4130,16 @@ parseIntsAndDoublesAsDoublesWithManyExamples =
             ]
         expected = DI.UnboxedColumn $ VU.fromList afterParse
         actual = D.parseDefault 50 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAsDoublesWithManyExamples"
             ( assertEqual
                 "Correctly parses a mixture of Ints and Doubles as UnboxedColumn of Doubles with just one example"
                 expected
                 actual
             )
 
-parseIntsAndDoublesAndEmptyStringsAsDoublesWithOneExampleWithSafeReadOff :: Test
+parseIntsAndDoublesAndEmptyStringsAsDoublesWithOneExampleWithSafeReadOff ::
+    TestTree
 parseIntsAndDoublesAndEmptyStringsAsDoublesWithOneExampleWithSafeReadOff =
     let afterParse :: [Maybe Double]
         afterParse =
@@ -4323,7 +4379,8 @@ parseIntsAndDoublesAndEmptyStringsAsDoublesWithOneExampleWithSafeReadOff =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 1 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAndEmptyStringsAsDoublesWithOneExampleWithSafeReadOff"
             ( assertEqual
                 "Correctly parses a mixture of Ints and Doubles as UnboxedColumn of Doubles with just one example"
                 expected
@@ -4331,7 +4388,7 @@ parseIntsAndDoublesAndEmptyStringsAsDoublesWithOneExampleWithSafeReadOff =
             )
 
 parseIntsAndDoublesAndEmptyStringsAsDoublesWithManyExamplesWithSafeReadOff ::
-    Test
+    TestTree
 parseIntsAndDoublesAndEmptyStringsAsDoublesWithManyExamplesWithSafeReadOff =
     let afterParse :: [Maybe Double]
         afterParse =
@@ -4571,7 +4628,8 @@ parseIntsAndDoublesAndEmptyStringsAsDoublesWithManyExamplesWithSafeReadOff =
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 30 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAndEmptyStringsAsDoublesWithManyExamplesWithSafeReadOff"
             ( assertEqual
                 "Correctly parses a mixture of Ints and Doubles as UnboxedColumn of Doubles with just one example"
                 expected
@@ -4579,7 +4637,7 @@ parseIntsAndDoublesAndEmptyStringsAsDoublesWithManyExamplesWithSafeReadOff =
             )
 
 parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithOneExampleWithSafeReadOff ::
-    Test
+    TestTree
 parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithOneExampleWithSafeReadOff =
     let afterParse :: [Maybe T.Text]
         afterParse =
@@ -4739,7 +4797,8 @@ parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithOneExampleWithSafeRead
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 1 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithOneExampleWithSafeReadOff"
             ( assertEqual
                 "Correctly parses a mixture of Ints, Doubles, empty strings, nullish as OptionalColumn of Text with just one example, when safeRead is off"
                 expected
@@ -4747,7 +4806,7 @@ parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithOneExampleWithSafeRead
             )
 
 parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithManyExamplesWithSafeReadOff ::
-    Test
+    TestTree
 parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithManyExamplesWithSafeReadOff =
     let afterParse :: [Maybe T.Text]
         afterParse =
@@ -4907,7 +4966,8 @@ parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithManyExamplesWithSafeRe
             ]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 30 False "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithManyExamplesWithSafeReadOff"
             ( assertEqual
                 "Correctly parses a mixture of Ints, Doubles, empty strings, nullish as OptionalColumn of Text with many examples, when safeRead is off"
                 expected
@@ -4916,7 +4976,7 @@ parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithManyExamplesWithSafeRe
 
 -- 5. EDGE CASES THAT HAVE TO BE INTERPRETED CORRECTLY
 
-parseManyNullishAndOneInt :: Test
+parseManyNullishAndOneInt :: TestTree
 parseManyNullishAndOneInt =
     let afterParse :: [Maybe Int]
         afterParse = replicate 100 Nothing ++ [Just 100000]
@@ -4924,10 +4984,11 @@ parseManyNullishAndOneInt =
         beforeParse = replicate 100 "NaN" ++ ["100000"]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseManyNullishAndOneInt"
             (assertEqual "Correctly parses many Nulls followed by one Int" expected actual)
 
-parseManyNullishAndOneDouble :: Test
+parseManyNullishAndOneDouble :: TestTree
 parseManyNullishAndOneDouble =
     let afterParse :: [Maybe Double]
         afterParse = replicate 100 Nothing ++ [Just 3.14]
@@ -4935,10 +4996,11 @@ parseManyNullishAndOneDouble =
         beforeParse = replicate 100 "NaN" ++ ["3.14"]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseManyNullishAndOneDouble"
             (assertEqual "Correctly parses many Nulls followed by one Int" expected actual)
 
-parseManyNullishAndOneDate :: Test
+parseManyNullishAndOneDate :: TestTree
 parseManyNullishAndOneDate =
     let afterParse :: [Maybe Day]
         afterParse = replicate 100 Nothing ++ [Just $ fromGregorian 2024 12 25]
@@ -4946,10 +5008,11 @@ parseManyNullishAndOneDate =
         beforeParse = replicate 100 "NaN" ++ ["2024-12-25"]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseManyNullishAndOneDate"
             (assertEqual "Correctly parses many Nulls followed by one Int" expected actual)
 
-parseManyNullishAndIncorrectDates :: Test
+parseManyNullishAndIncorrectDates :: TestTree
 parseManyNullishAndIncorrectDates =
     let afterParse :: [Maybe T.Text]
         afterParse = replicate 100 Nothing ++ [Just "2024-12-25", Just "2024-12-w6"]
@@ -4957,10 +5020,11 @@ parseManyNullishAndIncorrectDates =
         beforeParse = replicate 100 "NaN" ++ ["2024-12-25", "2024-12-w6"]
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseManyNullishAndIncorrectDates"
             (assertEqual "Correctly parses many Nulls followed by one Int" expected actual)
 
-parseRepeatedNullish :: Test
+parseRepeatedNullish :: TestTree
 parseRepeatedNullish =
     let afterParse :: [Maybe T.Text]
         afterParse = replicate 100 Nothing
@@ -4968,146 +5032,105 @@ parseRepeatedNullish =
         beforeParse = replicate 100 "NaN"
         expected = DI.OptionalColumn $ V.fromList afterParse
         actual = D.parseDefault 10 True "%Y-%m-%d" $ DI.fromVector $ V.fromList beforeParse
-     in TestCase
+     in testCase
+            "parseRepeatedNullish"
             (assertEqual "Correctly parses many Nulls followed by one Int" expected actual)
 
-parseTests :: [Test]
+parseTests :: TestTree
 parseTests =
-    [ -- 1. SIMPLE CASES
-      TestLabel "parseBools" parseBools
-    , TestLabel "parseInts" parseInts
-    , TestLabel "parseDoubles" parseDoubles
-    , TestLabel "parseDates" parseDates
-    , TestLabel "parseTexts" parseTexts
-    , -- 2. COMBINATION CASES
-      TestLabel "parseBoolsAndIntsAsTexts" parseBoolsAndIntsAsTexts
-    , TestLabel "parseIntsAndDoublesAsDoubles" parseIntsAndDoublesAsDoubles
-    , TestLabel "parseIntsAndDatesAsTexts" parseIntsAndDatesAsTexts
-    , TestLabel "parseTextsAndDoublesAsTexts" parseTextsAndDoublesAsTexts
-    , TestLabel "parseDatesAndTextsAsTexts" parseDatesAndTextsAsTexts
-    , -- 3A. PARSING WITH SAFEREAD OFF
-      TestLabel "parseBoolsWithoutSafeRead" parseBoolsWithoutSafeRead
-    , TestLabel "parseIntsWithoutSafeRead" parseIntsWithoutSafeRead
-    , TestLabel "parseDoublesWithoutSafeRead" parseDoublesWithoutSafeRead
-    , TestLabel "parseDatesWithoutSafeRead" parseDatesWithoutSafeRead
-    , TestLabel "parseTextsWithoutSafeRead" parseTextsWithoutSafeRead
-    , TestLabel
-        "parseBoolsAndEmptyStringsWithoutSafeRead"
-        parseBoolsAndEmptyStringsWithoutSafeRead
-    , TestLabel
-        "parseIntsAndEmptyStringsWithoutSafeRead"
-        parseIntsAndEmptyStringsWithoutSafeRead
-    , TestLabel
-        "parseIntsAndDoublesAndEmptyStringsWithoutSafeRead"
-        parseIntsAndDoublesAndEmptyStringsWithoutSafeRead
-    , TestLabel
-        "parseDatesAndEmptyStringsWithoutSafeRead"
-        parseDatesAndEmptyStringsWithoutSafeRead
-    , TestLabel
-        "parseTextsAndEmptyStringsWithoutSafeRead"
-        parseTextsAndEmptyStringsWithoutSafeRead
-    , TestLabel
-        "parseBoolsAndNullishStringsWithoutSafeRead"
-        parseBoolsAndNullishStringsWithoutSafeRead
-    , TestLabel
-        "parseIntsAndNullishStringsWithoutSafeRead"
-        parseIntsAndNullishStringsWithoutSafeRead
-    , TestLabel
-        "parseIntsAndDoublesAndNullishStringsWithoutSafeRead"
-        parseIntsAndDoublesAndNullishStringsWithoutSafeRead
-    , TestLabel
-        "parseIntsAndNullishAndEmptyStringsWithoutSafeRead"
-        parseIntsAndNullishAndEmptyStringsWithoutSafeRead
-    , TestLabel
-        "parseTextsAndEmptyAndNullishStringsWithoutSafeRead"
-        parseTextsAndEmptyAndNullishStringsWithoutSafeRead
-    , -- 3B. PARSING WITH SAFEREAD ON
-      TestLabel
-        "parseBoolsAndEmptyStringsWithSafeRead"
-        parseBoolsAndEmptyStringsWithSafeRead
-    , TestLabel
-        "parseIntsAndEmptyStringsWithSafeRead"
-        parseIntsAndEmptyStringsWithSafeRead
-    , TestLabel
-        "parseIntsAndDoublesAndEmptyStringsWithSafeRead"
-        parseIntsAndDoublesAndEmptyStringsWithSafeRead
-    , TestLabel
-        "parseDatesAndEmptyStringsWithSafeRead"
-        parseDatesAndEmptyStringsWithSafeRead
-    , TestLabel
-        "parseTextsAndEmptyStringsWithSafeRead"
-        parseTextsAndEmptyStringsWithSafeRead
-    , TestLabel
-        "parseIntsAndNullishStringsWithSafeRead"
-        parseIntsAndNullishStringsWithSafeRead
-    , TestLabel
-        "parseIntsAndDoublesAndNullishStringsWithSafeRead"
-        parseIntsAndDoublesAndNullishStringsWithSafeRead
-    , TestLabel
-        "parseIntsAndDoublesAndNullishAndEmptyStringsWithSafeRead"
-        parseIntsAndDoublesAndNullishAndEmptyStringsWithSafeRead
-    , TestLabel
-        "parseIntsAndNullishAndEmptyStringsWithSafeRead"
-        parseIntsAndNullishAndEmptyStringsWithSafeRead
-    , TestLabel
-        "parseTextsAndEmptyAndNullishStringsWithSafeRead"
-        parseTextsAndEmptyAndNullishStringsWithSafeRead
-    , -- 4. PARSING MUST NOT DEPEND ON THE NUMBER OF EXAMPLES
-      TestLabel "parseBoolsWithOneExample" parseBoolsWithOneExample
-    , TestLabel "parseBoolsWithManyExamples" parseBoolsWithManyExamples
-    , TestLabel "parseIntsWithOneExample" parseIntsWithOneExample
-    , TestLabel "parseIntsWithTwentyFiveExamples" parseIntsWithTwentyFiveExamples
-    , TestLabel "parseIntsWithFortyNineExamples" parseIntsWithFortyNineExamples
-    , TestLabel "parseDatesWithOneExample" parseDatesWithOneExample
-    , TestLabel "parseDatesWithFifteenExamples" parseDatesWithFifteenExamples
-    , TestLabel
-        "parseIntsAndDoublesAsDoublesWithOneExample"
-        parseIntsAndDoublesAsDoublesWithOneExample
-    , TestLabel
-        "parseIntsAndDoublesAsDoublesWithManyExamples"
-        parseIntsAndDoublesAsDoublesWithManyExamples
-    , TestLabel
-        "parseIntsAndDoublesAndEmptyStringsAsDoublesWithOneExampleWithSafeReadOff"
-        parseIntsAndDoublesAndEmptyStringsAsDoublesWithOneExampleWithSafeReadOff
-    , TestLabel
-        "parseIntsAndDoublesAndEmptyStringsAsDoublesWithManyExamplesWithSafeReadOff"
-        parseIntsAndDoublesAndEmptyStringsAsDoublesWithManyExamplesWithSafeReadOff
-    , TestLabel
-        "parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithOneExampleWithSafeReadOff"
-        parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithOneExampleWithSafeReadOff
-    , TestLabel
-        "parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithManyExamplesWithSafeReadOff"
-        parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithManyExamplesWithSafeReadOff
-    , -- 5. EDGE CASES THAT HAVE TO BE PARSED CORRECTLY
-      TestLabel "parseManyNullishAndOneInt" parseManyNullishAndOneInt
-    , TestLabel "parseManyNullishAndOneDouble" parseManyNullishAndOneDouble
-    , TestLabel "parseRepeatedNullish" parseRepeatedNullish
+    testGroup
+        "Parse Tests"
+        [ -- 1. SIMPLE CASES
+          parseBools
+        , parseInts
+        , parseDoubles
+        , parseDates
+        , parseTexts
+        , -- 2. COMBINATION CASES
+          parseBoolsAndIntsAsTexts
+        , parseIntsAndDoublesAsDoubles
+        , parseIntsAndDatesAsTexts
+        , parseTextsAndDoublesAsTexts
+        , parseDatesAndTextsAsTexts
+        , -- 3A. PARSING WITH SAFEREAD OFF
+          parseBoolsWithoutSafeRead
+        , parseIntsWithoutSafeRead
+        , parseDoublesWithoutSafeRead
+        , parseDatesWithoutSafeRead
+        , parseTextsWithoutSafeRead
+        , parseBoolsAndEmptyStringsWithoutSafeRead
+        , parseIntsAndEmptyStringsWithoutSafeRead
+        , parseIntsAndDoublesAndEmptyStringsWithoutSafeRead
+        , parseDatesAndEmptyStringsWithoutSafeRead
+        , parseTextsAndEmptyStringsWithoutSafeRead
+        , parseBoolsAndNullishStringsWithoutSafeRead
+        , parseIntsAndNullishStringsWithoutSafeRead
+        , parseIntsAndDoublesAndNullishStringsWithoutSafeRead
+        , parseIntsAndNullishAndEmptyStringsWithoutSafeRead
+        , parseTextsAndEmptyAndNullishStringsWithoutSafeRead
+        , -- 3B. PARSING WITH SAFEREAD ON
+          parseBoolsAndEmptyStringsWithSafeRead
+        , parseIntsAndEmptyStringsWithSafeRead
+        , parseIntsAndDoublesAndEmptyStringsWithSafeRead
+        , parseDatesAndEmptyStringsWithSafeRead
+        , parseTextsAndEmptyStringsWithSafeRead
+        , parseIntsAndNullishStringsWithSafeRead
+        , parseIntsAndDoublesAndNullishStringsWithSafeRead
+        , parseIntsAndDoublesAndNullishAndEmptyStringsWithSafeRead
+        , parseIntsAndNullishAndEmptyStringsWithSafeRead
+        , parseTextsAndEmptyAndNullishStringsWithSafeRead
+        , -- 4. PARSING MUST NOT DEPEND ON THE NUMBER OF EXAMPLES
+          parseBoolsWithOneExample
+        , parseBoolsWithManyExamples
+        , parseIntsWithOneExample
+        , parseIntsWithTwentyFiveExamples
+        , parseIntsWithFortyNineExamples
+        , parseDatesWithOneExample
+        , parseDatesWithFifteenExamples
+        , parseIntsAndDoublesAsDoublesWithOneExample
+        , parseIntsAndDoublesAsDoublesWithManyExamples
+        , parseIntsAndDoublesAndEmptyStringsAsDoublesWithOneExampleWithSafeReadOff
+        , parseIntsAndDoublesAndEmptyStringsAsDoublesWithManyExamplesWithSafeReadOff
+        , parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithOneExampleWithSafeReadOff
+        , parseIntsAndDoublesAndEmptyStringsAndNullishAsStringssWithManyExamplesWithSafeReadOff
+        , -- 5. EDGE CASES THAT HAVE TO BE PARSED CORRECTLY
+          parseManyNullishAndOneInt
+        , parseManyNullishAndOneDouble
+        , parseRepeatedNullish
+        ]
+
+propertyTests :: TestTree
+propertyTests = testGroup "Property Tests" propertyTestList
+
+propertyTestList :: [TestTree]
+propertyTestList = [Monad.tests]
+
+unitTests :: TestTree
+unitTests = testGroup "Unit Tests" unitTestList
+
+unitTestList :: [TestTree]
+unitTestList =
+    [ dimensionsTest
+    , Operations.Aggregations.tests
+    , Operations.Apply.tests
+    , Operations.Core.tests
+    , Operations.Derive.tests
+    , Operations.Filter.tests
+    , Operations.GroupBy.tests
+    , Operations.InsertColumn.tests
+    , Operations.Join.tests
+    , Operations.Merge.tests
+    , Operations.ReadCsv.tests
+    , Operations.Sort.tests
+    , Operations.Statistics.tests
+    , Operations.Take.tests
+    , Functions.tests
+    , Parquet.tests
+    , parseTests
     ]
 
-tests :: Test
-tests =
-    TestList $
-        dimensionsTest
-            ++ Operations.Aggregations.tests
-            ++ Operations.Apply.tests
-            ++ Operations.Core.tests
-            ++ Operations.Derive.tests
-            ++ Operations.Filter.tests
-            ++ Operations.GroupBy.tests
-            ++ Operations.InsertColumn.tests
-            ++ Operations.Join.tests
-            ++ Operations.Merge.tests
-            ++ Operations.ReadCsv.tests
-            ++ Operations.Sort.tests
-            ++ Operations.Statistics.tests
-            ++ Operations.Take.tests
-            ++ Functions.tests
-            ++ Parquet.tests
-            ++ parseTests
+tests :: TestTree
+tests = testGroup "All Tests" [unitTests, propertyTests]
 
 main :: IO ()
-main = do
-    result <- runTestTT tests
-    if failures result > 0 || errors result > 0
-        then Exit.exitFailure
-        else Exit.exitSuccess
+main = defaultMain tests

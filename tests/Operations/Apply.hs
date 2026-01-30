@@ -14,7 +14,8 @@ import qualified DataFrame.Internal.DataFrame as D
 import qualified DataFrame.Internal.DataFrame as DI
 
 import Assertions
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 import Type.Reflection (typeRep)
 
 values :: [(T.Text, DI.Column)]
@@ -32,27 +33,30 @@ values =
 testData :: D.DataFrame
 testData = D.fromNamedColumns values
 
-applyBoxedToUnboxed :: Test
+applyBoxedToUnboxed :: TestTree
 applyBoxedToUnboxed =
-    TestCase
+    testCase
+        "applyBoxedToUnboxed"
         ( assertEqual
             "Boxed apply unboxed when result is unboxed"
             (Just $ DI.UnboxedColumn (VU.fromList (replicate 26 (1 :: Int))))
             (DI.getColumn "test2" $ D.apply @String (const (1 :: Int)) "test2" testData)
         )
 
-applyBoxedToBoxed :: Test
+applyBoxedToBoxed :: TestTree
 applyBoxedToBoxed =
-    TestCase
+    testCase
+        "applyBoxedToBoxed"
         ( assertEqual
             "Boxed apply remains in boxed vector"
             (Just $ DI.BoxedColumn (V.fromList (replicate 26 (1 :: Integer))))
             (DI.getColumn "test2" $ D.apply @String (const (1 :: Integer)) "test2" testData)
         )
 
-applyWrongType :: Test
+applyWrongType :: TestTree
 applyWrongType =
-    TestCase
+    testCase
+        "applyWrongType"
         ( assertExpectException
             "[Error Case]"
             ( show $
@@ -68,18 +72,20 @@ applyWrongType =
             (print $ DI.getColumn "test2" $ D.apply @Char (const (1 :: Int)) "test2" testData)
         )
 
-applyUnknownColumn :: Test
+applyUnknownColumn :: TestTree
 applyUnknownColumn =
-    TestCase
+    testCase
+        "applyUnknownColumn"
         ( assertExpectException
             "[Error Case]"
             (DE.columnNotFound "test9" "apply" (D.columnNames testData))
             (print $ D.apply @[Char] (const (1 :: Int)) "test9" testData)
         )
 
-applyManyOnlyGivenFields :: Test
+applyManyOnlyGivenFields :: TestTree
 applyManyOnlyGivenFields =
-    TestCase
+    testCase
+        "applyManyOnlyGivenFields"
         ( assertEqual
             "Applies function to many fields"
             ( D.fromNamedColumns
@@ -96,9 +102,10 @@ applyManyOnlyGivenFields =
             )
         )
 
-applyManyBoxedToBoxed :: Test
+applyManyBoxedToBoxed :: TestTree
 applyManyBoxedToBoxed =
-    TestCase
+    testCase
+        "applyManyBoxedToBoxed"
         ( assertEqual
             "Applies function to many fields"
             ( D.fromNamedColumns
@@ -112,9 +119,10 @@ applyManyBoxedToBoxed =
             )
         )
 
-applyManyBoxedToUnboxed :: Test
+applyManyBoxedToUnboxed :: TestTree
 applyManyBoxedToUnboxed =
-    TestCase
+    testCase
+        "applyManyBoxedToUnboxed"
         ( assertEqual
             "Unboxes fields when necessary"
             ( D.fromNamedColumns
@@ -128,9 +136,10 @@ applyManyBoxedToUnboxed =
             )
         )
 
-applyManyColumnNotFound :: Test
+applyManyColumnNotFound :: TestTree
 applyManyColumnNotFound =
-    TestCase
+    testCase
+        "applyManyColumnNotFound"
         ( assertExpectException
             "[Error Case]"
             (DE.columnNotFound "test0" "apply" (D.columnNames testData))
@@ -142,9 +151,10 @@ applyManyColumnNotFound =
             )
         )
 
-applyManyWrongType :: Test
+applyManyWrongType :: TestTree
 applyManyWrongType =
-    TestCase
+    testCase
+        "applyManyWrongType"
         ( assertExpectException
             "[Error Case]"
             (DE.typeMismatchError (show $ typeRep @Char) (show $ typeRep @[Char]))
@@ -154,9 +164,10 @@ applyManyWrongType =
             )
         )
 
-applyWhereWrongConditionType :: Test
+applyWhereWrongConditionType :: TestTree
 applyWhereWrongConditionType =
-    TestCase
+    testCase
+        "applyWhereWrongConditionType"
         ( assertExpectException
             "[Error Case]"
             (DE.typeMismatchError (show $ typeRep @Integer) (show $ typeRep @Int))
@@ -165,9 +176,10 @@ applyWhereWrongConditionType =
             )
         )
 
-applyWhereWrongTargetType :: Test
+applyWhereWrongTargetType :: TestTree
 applyWhereWrongTargetType =
-    TestCase
+    testCase
+        "applyWhereWrongTargetType"
         ( assertExpectException
             "[Error Case]"
             (DE.typeMismatchError (show $ typeRep @Float) (show $ typeRep @Int))
@@ -176,27 +188,30 @@ applyWhereWrongTargetType =
             )
         )
 
-applyWhereConditionColumnNotFound :: Test
+applyWhereConditionColumnNotFound :: TestTree
 applyWhereConditionColumnNotFound =
-    TestCase
+    testCase
+        "applyWhereConditionColumnNotFound"
         ( assertExpectException
             "[Error Case]"
             (DE.columnNotFound "test0" "applyWhere" (D.columnNames testData))
             (print $ D.applyWhere (even @Int) "test0" ((+ 1) :: Int -> Int) "test5" testData)
         )
 
-applyWhereTargetColumnNotFound :: Test
+applyWhereTargetColumnNotFound :: TestTree
 applyWhereTargetColumnNotFound =
-    TestCase
+    testCase
+        "applyWhereTargetColumnNotFound"
         ( assertExpectException
             "[Error Case]"
             (DE.columnNotFound "test0" "applyAtIndex" (D.columnNames testData))
             (print $ D.applyWhere (even @Int) "test1" ((+ 1) :: Int -> Int) "test0" testData)
         )
 
-applyWhereWAI :: Test
+applyWhereWAI :: TestTree
 applyWhereWAI =
-    TestCase
+    testCase
+        "applyWhereWAI"
         ( assertEqual
             "applyWhere works as intended"
             ( Just $
@@ -208,20 +223,22 @@ applyWhereWAI =
             )
         )
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ TestLabel "applyBoxedToUnboxed" applyBoxedToUnboxed
-    , TestLabel "applyWrongType" applyWrongType
-    , TestLabel "applyUnknownColumn" applyUnknownColumn
-    , TestLabel "applyBoxedToBoxed" applyBoxedToBoxed
-    , TestLabel "applyManyBoxedToBoxed" applyManyBoxedToBoxed
-    , TestLabel "applyManyOnlyGivenFields" applyManyOnlyGivenFields
-    , TestLabel "applyManyBoxedToUnboxed" applyManyBoxedToUnboxed
-    , TestLabel "applyManyColumnNotFound" applyManyColumnNotFound
-    , TestLabel "applyManyWrongType" applyManyWrongType
-    , TestLabel "applyWhereWrongConditionType" applyWhereWrongConditionType
-    , TestLabel "applyWhereWrongTargetType" applyWhereWrongTargetType
-    , TestLabel "applyWhereConditionColumnNotFound" applyWhereConditionColumnNotFound
-    , TestLabel "applyWhereTargetColumnNotFound" applyWhereTargetColumnNotFound
-    , TestLabel "applyWhereWAI" applyWhereWAI
-    ]
+    testGroup
+        "DataFrame.Operations.Apply tests"
+        [ applyBoxedToUnboxed
+        , applyWrongType
+        , applyUnknownColumn
+        , applyBoxedToBoxed
+        , applyManyBoxedToBoxed
+        , applyManyOnlyGivenFields
+        , applyManyBoxedToUnboxed
+        , applyManyColumnNotFound
+        , applyManyWrongType
+        , applyWhereWrongConditionType
+        , applyWhereWrongTargetType
+        , applyWhereConditionColumnNotFound
+        , applyWhereTargetColumnNotFound
+        , applyWhereWAI
+        ]

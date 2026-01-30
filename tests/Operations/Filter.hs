@@ -9,7 +9,8 @@ import qualified DataFrame.Functions as F
 import qualified DataFrame.Internal.Column as DI
 
 import Assertions
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 import Type.Reflection (typeRep)
 
 values :: [(T.Text, DI.Column)]
@@ -27,63 +28,70 @@ values =
 testData :: D.DataFrame
 testData = D.fromNamedColumns values
 
-filterColumnDoesNotExist :: Test
+filterColumnDoesNotExist :: TestTree
 filterColumnDoesNotExist =
-    TestCase
+    testCase
+        "filterColumnDoesNotExist"
         ( assertExpectException
             "[Error Case]"
             (D.columnNotFound "test0" "filter" (D.columnNames testData))
             (print $ D.filter (F.col @Int "test0") even testData)
         )
 
-filterColumnWrongType :: Test
+filterColumnWrongType :: TestTree
 filterColumnWrongType =
-    TestCase
+    testCase
+        "filterColumnWrongType"
         ( assertExpectException
             "[Error Case]"
             (D.typeMismatchError (show $ typeRep @Integer) (show $ typeRep @Int))
             (print $ D.filter (F.col @Integer "test1") even testData)
         )
 
-filterByColumnDoesNotExist :: Test
+filterByColumnDoesNotExist :: TestTree
 filterByColumnDoesNotExist =
-    TestCase
+    testCase
+        "filterByColumnDoesNotExist"
         ( assertExpectException
             "[Error Case]"
             (D.columnNotFound "test0" "filter" (D.columnNames testData))
             (print $ D.filterBy even (F.col @Int "test0") testData)
         )
 
-filterByColumnWrongType :: Test
+filterByColumnWrongType :: TestTree
 filterByColumnWrongType =
-    TestCase
+    testCase
+        "filterByColumnWrongType"
         ( assertExpectException
             "[Error Case]"
             (D.typeMismatchError (show $ typeRep @Integer) (show $ typeRep @Int))
             (print $ D.filterBy even (F.col @Integer "test1") testData)
         )
 
-filterColumnInexistentValues :: Test
+filterColumnInexistentValues :: TestTree
 filterColumnInexistentValues =
-    TestCase
+    testCase
+        "filterColumnInexistentValues"
         ( assertEqual
             "Non existent filter value returns no rows"
             (0, 8)
             (D.dimensions $ D.filter (F.col @Int "test1") (< 0) testData)
         )
 
-filterColumnAllValues :: Test
+filterColumnAllValues :: TestTree
 filterColumnAllValues =
-    TestCase
+    testCase
+        "filterColumnAllValues"
         ( assertEqual
             "Filters all columns"
             (26, 8)
             (D.dimensions $ D.filter (F.col @Int "test1") (const True) testData)
         )
 
-filterJustWAI :: Test
+filterJustWAI :: TestTree
 filterJustWAI =
-    TestCase
+    testCase
+        "filterJustWAI"
         ( assertEqual
             "Filters out Nothing and unwraps Maybe"
             (D.fromNamedColumns [("test", D.fromList $ replicate 5 (1 :: Int))])
@@ -95,13 +103,15 @@ filterJustWAI =
             )
         )
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ TestLabel "filterColumnDoesNotExist" filterColumnDoesNotExist
-    , TestLabel "filterColumnWrongType" filterColumnWrongType
-    , TestLabel "filterByColumnDoesNotExist" filterByColumnDoesNotExist
-    , TestLabel "filterByColumnWrongType" filterByColumnWrongType
-    , TestLabel "filterColumnInexistentValues" filterColumnInexistentValues
-    , TestLabel "filterColumnAllValues" filterColumnAllValues
-    , TestLabel "filterJustWAI" filterJustWAI
-    ]
+    testGroup
+        "DataFrame.Operations.Filter tests"
+        [ filterColumnDoesNotExist
+        , filterColumnWrongType
+        , filterByColumnDoesNotExist
+        , filterByColumnWrongType
+        , filterColumnInexistentValues
+        , filterColumnAllValues
+        , filterJustWAI
+        ]

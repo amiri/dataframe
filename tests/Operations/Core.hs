@@ -5,7 +5,8 @@ module Operations.Core where
 import qualified DataFrame as D
 import qualified DataFrame.Internal.Column as DI
 
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 testData :: D.DataFrame
 testData =
@@ -14,9 +15,10 @@ testData =
         , ("B", DI.fromList ['a' .. 'c'])
         ]
 
-createsDataFrameFromRows :: Test
+createsDataFrameFromRows :: TestTree
 createsDataFrameFromRows =
-    TestCase
+    testCase
+        "createsDataFrameFromRows"
         ( assertEqual
             "dataframe created from rows"
             testData
@@ -29,5 +31,5 @@ createsDataFrameFromRows =
             )
         )
 
-tests :: [Test]
-tests = [TestLabel "createsDataFrameFromRows" createsDataFrameFromRows]
+tests :: TestTree
+tests = testGroup "DataFrame.Operations.Core tests" [createsDataFrameFromRows]

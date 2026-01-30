@@ -9,7 +9,8 @@ import qualified DataFrame as D
 import qualified DataFrame.Internal.Column as DI
 import System.Random
 import System.Random.Shuffle (shuffle')
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 values :: [(T.Text, DI.Column)]
 values =
@@ -30,9 +31,10 @@ moreTestData =
         , ("test2", DI.fromList $ [1 :: Int .. 10] ++ [1 .. 10])
         ]
 
-sortByAscendingWAI :: Test
+sortByAscendingWAI :: TestTree
 sortByAscendingWAI =
-    TestCase
+    testCase
+        "sortByAscendingWAI"
         ( assertEqual
             "Sorting rows by ascending works as intended"
             ( D.fromNamedColumns
@@ -43,9 +45,10 @@ sortByAscendingWAI =
             (D.sortBy [D.Asc "test1"] testData)
         )
 
-sortByDescendingWAI :: Test
+sortByDescendingWAI :: TestTree
 sortByDescendingWAI =
-    TestCase
+    testCase
+        "sortByDescendingWAI"
         ( assertEqual
             "Sorting rows by descending works as intended"
             ( D.fromNamedColumns
@@ -56,18 +59,20 @@ sortByDescendingWAI =
             (D.sortBy [D.Desc "test1"] testData)
         )
 
-sortByTwoColumns :: Test
+sortByTwoColumns :: TestTree
 sortByTwoColumns =
-    TestCase
+    testCase
+        "sortByTwoColumns"
         ( assertEqual
             "Sorting moreTestData (which is already sorted) is idempotent."
             moreTestData
             (D.sortBy [D.Asc "test1", D.Asc "test2"] moreTestData)
         )
 
-sortByOneColumnAscOneColumnDesc :: Test
+sortByOneColumnAscOneColumnDesc :: TestTree
 sortByOneColumnAscOneColumnDesc =
-    TestCase
+    testCase
+        "sortByOneColumnAscOneColumnDesc"
         ( assertEqual
             "Sorting moreTestData by Desc of test2 reverses the order of the second column."
             ( D.fromNamedColumns
@@ -78,20 +83,23 @@ sortByOneColumnAscOneColumnDesc =
             (D.sortBy [D.Asc "test1", D.Desc "test2"] moreTestData)
         )
 
-sortByColumnDoesNotExist :: Test
+sortByColumnDoesNotExist :: TestTree
 sortByColumnDoesNotExist =
-    TestCase
+    testCase
+        "sortByColumnDoesNotExist"
         ( assertExpectException
             "[Error Case]"
             (D.columnNotFound "[\"test0\"]" "sortBy" (D.columnNames testData))
             (print $ D.sortBy [D.Asc "test0"] testData)
         )
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ TestLabel "sortByAscendingWAI" sortByAscendingWAI
-    , TestLabel "sortByDescendingWAI" sortByDescendingWAI
-    , TestLabel "sortByColumnDoesNotExist" sortByColumnDoesNotExist
-    , TestLabel "sortByTwoColumns" sortByTwoColumns
-    , TestLabel "sortByOneColumnAscOneColumnDesc" sortByOneColumnAscOneColumnDesc
-    ]
+    testGroup
+        "DataFrame.Operations.Sort tests"
+        [ sortByAscendingWAI
+        , sortByDescendingWAI
+        , sortByColumnDoesNotExist
+        , sortByTwoColumns
+        , sortByOneColumnAscOneColumnDesc
+        ]

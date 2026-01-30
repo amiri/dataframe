@@ -10,7 +10,8 @@ import Data.Int
 import Data.Text (Text)
 import Data.Time
 import GHC.IO (unsafePerformIO)
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 allTypes :: D.DataFrame
 allTypes =
@@ -52,27 +53,30 @@ allTypes =
             )
         ]
 
-allTypesPlain :: Test
+allTypesPlain :: TestTree
 allTypesPlain =
-    TestCase
+    testCase
+        "allTypesPlain"
         ( assertEqual
             "allTypesPlain"
             allTypes
             (unsafePerformIO (D.readParquet "./tests/data/alltypes_plain.parquet"))
         )
 
-allTypesPlainSnappy :: Test
+allTypesPlainSnappy :: TestTree
 allTypesPlainSnappy =
-    TestCase
+    testCase
+        "allTypesPlainSnappy"
         ( assertEqual
             "allTypesPlainSnappy"
             (D.filter (F.col @Int32 "id") (`elem` [6, 7]) allTypes)
             (unsafePerformIO (D.readParquet "./tests/data/alltypes_plain.snappy.parquet"))
         )
 
-allTypesDictionary :: Test
+allTypesDictionary :: TestTree
 allTypesDictionary =
-    TestCase
+    testCase
+        "allTypesDictionary"
         ( assertEqual
             "allTypesPlainSnappy"
             (D.filter (F.col @Int32 "id") (`elem` [0, 1]) allTypes)
@@ -528,9 +532,10 @@ mtCarsDataset =
             )
         ]
 
-mtCars :: Test
+mtCars :: TestTree
 mtCars =
-    TestCase
+    testCase
+        "mtCars"
         ( assertEqual
             "mt_cars"
             mtCarsDataset
@@ -539,5 +544,8 @@ mtCars =
 
 -- Uncomment to run parquet tests.
 -- Currently commented because they don't run with github CI
-tests :: [Test]
-tests = [allTypesPlain, allTypesPlainSnappy, allTypesDictionary, mtCars]
+tests :: TestTree
+tests =
+    testGroup
+        "DataFrame.Parquet tests"
+        [allTypesPlain, allTypesPlainSnappy, allTypesDictionary, mtCars]

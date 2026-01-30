@@ -10,7 +10,8 @@ import qualified DataFrame as D
 import qualified DataFrame.Internal.Column as DI
 import qualified DataFrame.Internal.DataFrame as DI
 
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 testData :: D.DataFrame
 testData =
@@ -26,9 +27,10 @@ testData =
         ]
 
 -- Adding a boxed vector to an empty dataframe creates a new column boxed containing the vector elements.
-addBoxedColumn :: Test
+addBoxedColumn :: TestTree
 addBoxedColumn =
-    TestCase
+    testCase
+        "addBoxedColumn"
         ( assertEqual
             "Two columns should be equal"
             (Just $ DI.BoxedColumn (V.fromList ["Thuba" :: T.Text, "Zodwa", "Themba"]))
@@ -37,9 +39,10 @@ addBoxedColumn =
             )
         )
 
-addBoxedColumn' :: Test
+addBoxedColumn' :: TestTree
 addBoxedColumn' =
-    TestCase
+    testCase
+        "addBoxedColumn'"
         ( assertEqual
             "Two columns should be equal"
             (Just $ DI.fromList ["Thuba" :: T.Text, "Zodwa", "Themba"])
@@ -52,18 +55,20 @@ addBoxedColumn' =
         )
 
 -- Adding an boxed vector with an unboxable type (Int/Double) to an empty dataframe creates a new column boxed containing the vector elements.
-addUnboxedColumn :: Test
+addUnboxedColumn :: TestTree
 addUnboxedColumn =
-    TestCase
+    testCase
+        "addUnboxedColumn"
         ( assertEqual
             "Value should be boxed"
             (Just $ DI.UnboxedColumn (VU.fromList [1 :: Int, 2, 3]))
             (DI.getColumn "new" $ D.insertVector "new" (V.fromList [1 :: Int, 2, 3]) D.empty)
         )
 
-addUnboxedColumn' :: Test
+addUnboxedColumn' :: TestTree
 addUnboxedColumn' =
-    TestCase
+    testCase
+        "addUnboxedColumn'"
         ( assertEqual
             "Value should be boxed"
             (Just $ DI.fromList [1 :: Int, 2, 3])
@@ -71,9 +76,10 @@ addUnboxedColumn' =
         )
 
 -- Adding a column with less values than the current DF dimensions adds column with optionals.
-addSmallerColumnBoxed :: Test
+addSmallerColumnBoxed :: TestTree
 addSmallerColumnBoxed =
-    TestCase
+    testCase
+        "addSmallerColumnBoxed"
         ( assertEqual
             "Missing values should be replaced with Nothing"
             ( Just $
@@ -86,9 +92,10 @@ addSmallerColumnBoxed =
             )
         )
 
-addSmallerColumnUnboxed :: Test
+addSmallerColumnUnboxed :: TestTree
 addSmallerColumnUnboxed =
-    TestCase
+    testCase
+        "addSmallerColumnUnboxed"
         ( assertEqual
             "Missing values should be replaced with Nothing"
             ( Just $
@@ -101,9 +108,10 @@ addSmallerColumnUnboxed =
             )
         )
 
-insertColumnWithDefaultFillsWithDefault :: Test
+insertColumnWithDefaultFillsWithDefault :: TestTree
 insertColumnWithDefaultFillsWithDefault =
-    TestCase
+    testCase
+        "insertColumnWithDefaultFillsWithDefault"
         ( assertEqual
             "Missing values should be replaced with Nothing"
             (Just $ DI.UnboxedColumn (VU.fromList [1 :: Int, 2, 3, 0, 0]))
@@ -113,9 +121,10 @@ insertColumnWithDefaultFillsWithDefault =
             )
         )
 
-insertColumnWithDefaultFillsLargerNoop :: Test
+insertColumnWithDefaultFillsLargerNoop :: TestTree
 insertColumnWithDefaultFillsLargerNoop =
-    TestCase
+    testCase
+        "insertColumnWithDefaultFillsLargerNoop"
         ( assertEqual
             "Lists should be the same size"
             (Just $ DI.UnboxedColumn (VU.fromList [(6 :: Int) .. 10]))
@@ -125,9 +134,10 @@ insertColumnWithDefaultFillsLargerNoop =
             )
         )
 
-addLargerColumnBoxed :: Test
+addLargerColumnBoxed :: TestTree
 addLargerColumnBoxed =
-    TestCase
+    testCase
+        "addLargerColumnBoxed"
         ( assertEqual
             "Smaller lists should grow and contain optionals"
             ( D.fromNamedColumns
@@ -143,9 +153,10 @@ addLargerColumnBoxed =
             )
         )
 
-addLargerColumnUnboxed :: Test
+addLargerColumnUnboxed :: TestTree
 addLargerColumnUnboxed =
-    TestCase
+    testCase
+        "addLargerColumnUnboxed"
         ( assertEqual
             "Smaller lists should grow and contain optionals"
             ( D.fromNamedColumns
@@ -160,18 +171,20 @@ addLargerColumnUnboxed =
             )
         )
 
-dimensionsChangeAfterAdd :: Test
+dimensionsChangeAfterAdd :: TestTree
 dimensionsChangeAfterAdd =
-    TestCase
+    testCase
+        "dimensionsChangeAfterAdd"
         ( assertEqual
             "should be (26, 3)"
             (26, 9)
             (D.dimensions $ D.insertVector @Int "new" (V.fromList [1 .. 26]) testData)
         )
 
-dimensionsNotChangedAfterDuplicate :: Test
+dimensionsNotChangedAfterDuplicate :: TestTree
 dimensionsNotChangedAfterDuplicate =
-    TestCase
+    testCase
+        "dimensionsNotChangedAfterDuplicate"
         ( assertEqual
             "should be (26, 3)"
             (26, 9)
@@ -181,22 +194,18 @@ dimensionsNotChangedAfterDuplicate =
             )
         )
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ TestLabel "dimensionsChangeAfterAdd" dimensionsChangeAfterAdd
-    , TestLabel
-        "dimensionsNotChangedAfterDuplicate"
-        dimensionsNotChangedAfterDuplicate
-    , TestLabel "addBoxedColunmToEmpty" addBoxedColumn
-    , TestLabel "addBoxedColumnAutoUnboxes" addBoxedColumn
-    , TestLabel "addSmallerColumnBoxed" addSmallerColumnBoxed
-    , TestLabel "addSmallerColumnUnboxed" addSmallerColumnUnboxed
-    , TestLabel "addLargerColumnBoxed" addLargerColumnBoxed
-    , TestLabel "addLargerColumnUnboxed" addLargerColumnUnboxed
-    , TestLabel
-        "insertColumnWithDefaultFillsWithDefault"
-        insertColumnWithDefaultFillsWithDefault
-    , TestLabel
-        "insertColumnWithDefaultFillsLargerNoop"
-        insertColumnWithDefaultFillsLargerNoop
-    ]
+    testGroup
+        "DataFrame.Operations.InsertColumn tests"
+        [ dimensionsChangeAfterAdd
+        , dimensionsNotChangedAfterDuplicate
+        , addBoxedColumn
+        , addBoxedColumn
+        , addSmallerColumnBoxed
+        , addSmallerColumnUnboxed
+        , addLargerColumnBoxed
+        , addLargerColumnUnboxed
+        , insertColumnWithDefaultFillsWithDefault
+        , insertColumnWithDefaultFillsLargerNoop
+        ]

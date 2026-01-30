@@ -5,7 +5,8 @@ module Operations.Merge where
 import qualified DataFrame as D
 import qualified DataFrame.Internal.Column as DI
 import DataFrame.Operations.Merge ((|||))
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 df1 :: D.DataFrame
 df1 =
@@ -37,9 +38,10 @@ dfSide2 =
     D.fromNamedColumns
         [("R", DI.fromList ["x" :: String, "y"])]
 
-mergeVerticalWAI :: Test
+mergeVerticalWAI :: TestTree
 mergeVerticalWAI =
-    TestCase
+    testCase
+        "mergeVerticalWAI"
         ( assertEqual
             "Vertical merge concatenates matching columns"
             ( D.fromNamedColumns
@@ -50,9 +52,10 @@ mergeVerticalWAI =
             (df1 <> df2)
         )
 
-mergeVerticalDisjointSchemas :: Test
+mergeVerticalDisjointSchemas :: TestTree
 mergeVerticalDisjointSchemas =
-    TestCase
+    testCase
+        "mergeVerticalDisjointSchemas"
         ( assertEqual
             "Disjoint schemas produce optional padding"
             ( D.fromNamedColumns
@@ -79,27 +82,30 @@ mergeVerticalDisjointSchemas =
             (dfOnlyA <> dfOnlyB)
         )
 
-mergeVerticalWithEmptyLeft :: Test
+mergeVerticalWithEmptyLeft :: TestTree
 mergeVerticalWithEmptyLeft =
-    TestCase
+    testCase
+        "mergeVerticalWithEmptyLeft"
         ( assertEqual
             "Empty <> df = df"
             df1
             (D.empty <> df1)
         )
 
-mergeVerticalWithEmptyRight :: Test
+mergeVerticalWithEmptyRight :: TestTree
 mergeVerticalWithEmptyRight =
-    TestCase
+    testCase
+        "mergeVerticalWithEmptyRight"
         ( assertEqual
             "df <> Empty = df"
             df1
             (df1 <> D.empty)
         )
 
-mergeHorizontalWAI :: Test
+mergeHorizontalWAI :: TestTree
 mergeHorizontalWAI =
-    TestCase
+    testCase
+        "mergeHorizontalWAI"
         ( assertEqual
             "Horizontal merge combines columns side by side"
             ( D.fromNamedColumns
@@ -110,32 +116,35 @@ mergeHorizontalWAI =
             (dfSide1 ||| dfSide2)
         )
 
-mergeHorizontalWithEmptyRight :: Test
+mergeHorizontalWithEmptyRight :: TestTree
 mergeHorizontalWithEmptyRight =
-    TestCase
+    testCase
+        "mergeHorizontalWithEmptyRight"
         ( assertEqual
             "df ||| empty = df"
             dfSide1
             (dfSide1 ||| D.empty)
         )
 
-mergeHorizontalWithEmptyLeft :: Test
+mergeHorizontalWithEmptyLeft :: TestTree
 mergeHorizontalWithEmptyLeft =
-    TestCase
+    testCase
+        "mergeHorizontalWithEmptyLeft"
         ( assertEqual
             "empty ||| df = df"
             dfSide2
             (D.empty ||| dfSide2)
         )
 
-mergeVerticalDifferentTypesSameColumnName :: Test
+mergeVerticalDifferentTypesSameColumnName :: TestTree
 mergeVerticalDifferentTypesSameColumnName =
     let
         dfIntA = D.fromNamedColumns [("A", DI.fromList [1 :: Int, 2])]
 
         dfTextA = D.fromNamedColumns [("A", DI.fromList ["x" :: String, "y"])]
      in
-        TestCase
+        testCase
+            "mergeVerticalDifferentTypesSameColumnName"
             ( assertEqual
                 "Merging columns with same name but different types wraps the values in Either"
                 ( D.fromNamedColumns
@@ -145,16 +154,16 @@ mergeVerticalDifferentTypesSameColumnName =
                 (dfIntA <> dfTextA)
             )
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ TestLabel "mergeVerticalWAI" mergeVerticalWAI
-    , TestLabel "mergeVerticalDisjointSchemas" mergeVerticalDisjointSchemas
-    , TestLabel "mergeVerticalWithEmptyLeft" mergeVerticalWithEmptyLeft
-    , TestLabel "mergeVerticalWithEmptyRight" mergeVerticalWithEmptyRight
-    , TestLabel "mergeHorizontalWAI" mergeHorizontalWAI
-    , TestLabel "mergeHorizontalWithEmptyRight" mergeHorizontalWithEmptyRight
-    , TestLabel "mergeHorizontalWithEmptyLeft" mergeHorizontalWithEmptyLeft
-    , TestLabel
-        "mergeVerticalDifferentTypesSameColumnName"
-        mergeVerticalDifferentTypesSameColumnName
-    ]
+    testGroup
+        "DataFrame.Operations.Merge tests"
+        [ mergeVerticalWAI
+        , mergeVerticalDisjointSchemas
+        , mergeVerticalWithEmptyLeft
+        , mergeVerticalWithEmptyRight
+        , mergeHorizontalWAI
+        , mergeHorizontalWithEmptyRight
+        , mergeHorizontalWithEmptyLeft
+        , mergeVerticalDifferentTypesSameColumnName
+        ]

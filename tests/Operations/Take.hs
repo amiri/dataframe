@@ -6,7 +6,8 @@ import qualified DataFrame as D
 import qualified DataFrame.Internal.Column as DI
 import qualified DataFrame.Internal.DataFrame as D
 
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 testData :: D.DataFrame
 testData =
@@ -15,74 +16,86 @@ testData =
         , ("test2", DI.fromList ['a' .. 'z'])
         ]
 
-takeWAI :: Test
+takeWAI :: TestTree
 takeWAI =
-    TestCase
+    testCase
+        "takeWAI"
         ( assertEqual
             "Gets first 10 numbers"
             (Just $ D.fromList [(1 :: Int) .. 10])
             (D.getColumn "test1" $ D.take 10 testData)
         )
 
-takeLastWAI :: Test
+takeLastWAI :: TestTree
 takeLastWAI =
-    TestCase
+    testCase
+        "takeLastWAI"
         ( assertEqual
             "Gets first 10 numbers"
             (Just $ D.fromList [(17 :: Int) .. 26])
             (D.getColumn "test1" $ D.takeLast 10 testData)
         )
 
-lengthEqualsTakeParam :: Test
+lengthEqualsTakeParam :: TestTree
 lengthEqualsTakeParam =
-    TestCase
+    testCase
+        "lengthEqualsTakeParam"
         (assertEqual "should be (5, 2)" (5, 2) (D.dimensions $ D.take 5 testData))
 
-lengthGreaterThanTakeParam :: Test
+lengthGreaterThanTakeParam :: TestTree
 lengthGreaterThanTakeParam =
-    TestCase
+    testCase
+        "lengthGreaterThanTakeParam"
         (assertEqual "should be (26, 2)" (26, 2) (D.dimensions $ D.take 30 testData))
 
-emptyIsZero :: Test
+emptyIsZero :: TestTree
 emptyIsZero =
-    TestCase
+    testCase
+        "emptyIsZero"
         (assertEqual "should be (0, 0)" (0, 0) (D.dimensions $ D.take 5 D.empty))
 
-negativeIsZero :: Test
+negativeIsZero :: TestTree
 negativeIsZero =
-    TestCase
+    testCase
+        "negativeIsZero"
         (assertEqual "should be (0, 2)" (0, 2) (D.dimensions $ D.take (-1) testData))
 
-lengthEqualsTakeLastParam :: Test
+lengthEqualsTakeLastParam :: TestTree
 lengthEqualsTakeLastParam =
-    TestCase
+    testCase
+        "lengthEqualsTakeLastParam"
         (assertEqual "should be (5, 2)" (5, 2) (D.dimensions $ D.takeLast 5 testData))
 
-lengthGreaterThanTakeLastParam :: Test
+lengthGreaterThanTakeLastParam :: TestTree
 lengthGreaterThanTakeLastParam =
-    TestCase
+    testCase
+        "lengthGreaterThanTakeLastParam"
         (assertEqual "should be (26, 2)" (26, 2) (D.dimensions $ D.takeLast 30 testData))
 
-emptyIsZeroTakeLast :: Test
+emptyIsZeroTakeLast :: TestTree
 emptyIsZeroTakeLast =
-    TestCase
+    testCase
+        "emptyIsZeroTakeLast"
         (assertEqual "should be (0, 0)" (0, 0) (D.dimensions $ D.takeLast 5 D.empty))
 
-negativeIsZeroTakeLast :: Test
+negativeIsZeroTakeLast :: TestTree
 negativeIsZeroTakeLast =
-    TestCase
+    testCase
+        "negativeIsZeroTakeLast"
         (assertEqual "should be (0, 2)" (0, 2) (D.dimensions $ D.takeLast (-1) testData))
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ TestLabel "takeWAI" takeWAI
-    , TestLabel "takeLastWAI" takeLastWAI
-    , TestLabel "lengthEqualsTakeParam" lengthEqualsTakeParam
-    , TestLabel "lengthGreaterThanTakeParam" lengthGreaterThanTakeParam
-    , TestLabel "emptyIsZero" emptyIsZero
-    , TestLabel "negativeIsZero" negativeIsZero
-    , TestLabel "lengthEqualsTakeLastParam" lengthEqualsTakeLastParam
-    , TestLabel "lengthGreaterThanTakeLastParam" lengthGreaterThanTakeLastParam
-    , TestLabel "emptyIsZeroTakeLast" emptyIsZeroTakeLast
-    , TestLabel "negativeIsZeroTakeLast" negativeIsZeroTakeLast
-    ]
+    testGroup
+        "DataFrame.Operations.Take tests"
+        [ takeWAI
+        , takeLastWAI
+        , lengthEqualsTakeParam
+        , lengthGreaterThanTakeParam
+        , emptyIsZero
+        , negativeIsZero
+        , lengthEqualsTakeLastParam
+        , lengthGreaterThanTakeLastParam
+        , emptyIsZeroTakeLast
+        , negativeIsZeroTakeLast
+        ]

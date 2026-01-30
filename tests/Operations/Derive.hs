@@ -11,7 +11,8 @@ import qualified DataFrame.Functions as F
 import qualified DataFrame.Internal.Column as DI
 import qualified DataFrame.Internal.DataFrame as DI
 
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 values :: [(T.Text, DI.Column)]
 values =
@@ -23,9 +24,10 @@ values =
 testData :: D.DataFrame
 testData = D.fromNamedColumns values
 
-deriveWAI :: Test
+deriveWAI :: TestTree
 deriveWAI =
-    TestCase
+    testCase
+        "deriveWAI "
         ( assertEqual
             "derive works with column expression"
             ( Just $
@@ -44,7 +46,5 @@ deriveWAI =
             )
         )
 
-tests :: [Test]
-tests =
-    [ TestLabel "deriveWAI" deriveWAI
-    ]
+tests :: TestTree
+tests = testGroup "DataFrame.Operations.Derive tests" [deriveWAI]

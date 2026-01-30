@@ -9,7 +9,8 @@ import qualified DataFrame.Functions as F
 import qualified DataFrame.Internal.Column as DI
 
 import Data.Function
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 values :: [(T.Text, DI.Column)]
 values =
@@ -24,9 +25,10 @@ values =
 testData :: D.DataFrame
 testData = D.fromNamedColumns values
 
-foldAggregation :: Test
+foldAggregation :: TestTree
 foldAggregation =
-    TestCase
+    testCase
+        "foldAggregation"
         ( assertEqual
             "Counting elements after grouping gives correct numbers"
             ( D.fromNamedColumns
@@ -41,9 +43,10 @@ foldAggregation =
             )
         )
 
-numericAggregation :: Test
+numericAggregation :: TestTree
 numericAggregation =
-    TestCase
+    testCase
+        "numericAggregation"
         ( assertEqual
             "Mean works for ints"
             ( D.fromNamedColumns
@@ -58,9 +61,10 @@ numericAggregation =
             )
         )
 
-numericAggregationOfUnaggregatedUnaryOp :: Test
+numericAggregationOfUnaggregatedUnaryOp :: TestTree
 numericAggregationOfUnaggregatedUnaryOp =
-    TestCase
+    testCase
+        "numericAggregationOfUnaggregatedUnaryOp"
         ( assertEqual
             "Mean works for ints"
             ( D.fromNamedColumns
@@ -77,9 +81,10 @@ numericAggregationOfUnaggregatedUnaryOp =
             )
         )
 
-numericAggregationOfUnaggregatedBinaryOp :: Test
+numericAggregationOfUnaggregatedBinaryOp :: TestTree
 numericAggregationOfUnaggregatedBinaryOp =
-    TestCase
+    testCase
+        "numericAggregationOfUnaggregatedBinaryOp"
         ( assertEqual
             "Mean works for ints"
             ( D.fromNamedColumns
@@ -94,9 +99,10 @@ numericAggregationOfUnaggregatedBinaryOp =
             )
         )
 
-reduceAggregationOfUnaggregatedUnaryOp :: Test
+reduceAggregationOfUnaggregatedUnaryOp :: TestTree
 reduceAggregationOfUnaggregatedUnaryOp =
-    TestCase
+    testCase
+        "reduceAggregationOfUnaggregatedUnaryOp"
         ( assertEqual
             "Mean works for ints"
             ( D.fromNamedColumns
@@ -114,9 +120,10 @@ reduceAggregationOfUnaggregatedUnaryOp =
             )
         )
 
-reduceAggregationOfUnaggregatedBinaryOp :: Test
+reduceAggregationOfUnaggregatedBinaryOp :: TestTree
 reduceAggregationOfUnaggregatedBinaryOp =
-    TestCase
+    testCase
+        "reduceAggregationOfUnaggregatedBinaryOp"
         ( assertEqual
             "Mean works for ints"
             ( D.fromNamedColumns
@@ -132,20 +139,14 @@ reduceAggregationOfUnaggregatedBinaryOp =
             )
         )
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ TestLabel "foldAggregation" foldAggregation
-    , TestLabel "numericAggregation" numericAggregation
-    , TestLabel
-        "numericAggregationOfUnaggregatedUnaryOp"
-        numericAggregationOfUnaggregatedUnaryOp
-    , TestLabel
-        "numericAggregationOfUnaggregatedBinaryOp"
-        numericAggregationOfUnaggregatedBinaryOp
-    , TestLabel
-        "reduceAggregationOfUnaggregatedUnaryOp"
-        reduceAggregationOfUnaggregatedUnaryOp
-    , TestLabel
-        "reduceAggregationOfUnaggregatedBinaryOp"
-        reduceAggregationOfUnaggregatedBinaryOp
-    ]
+    testGroup
+        "DataFrame.Operations.Aggregrations tests"
+        [ foldAggregation
+        , numericAggregation
+        , numericAggregationOfUnaggregatedUnaryOp
+        , numericAggregationOfUnaggregatedBinaryOp
+        , reduceAggregationOfUnaggregatedUnaryOp
+        , reduceAggregationOfUnaggregatedBinaryOp
+        ]

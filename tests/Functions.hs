@@ -4,58 +4,58 @@
 module Functions where
 
 import qualified DataFrame as D
-import DataFrame.Functions (
-    sanitize,
- )
+import DataFrame.Functions (sanitize)
 import qualified DataFrame.Functions as F
 import qualified DataFrame.Internal.Column as DI
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
--- Test cases for the sanitize function
-sanitizeIdentifiers :: Test
+-- TestTree cases for the sanitize function
+sanitizeIdentifiers :: TestTree
 sanitizeIdentifiers =
-    TestList
-        [ TestCase $
+    testGroup
+        "sanitizeIdentifiers"
+        [ testCase "Reserved word 'Data' should become '_data_'" $
             assertEqual
                 "Reserved word 'Data' should become '_data_'"
                 "_data_"
                 (sanitize "Data")
-        , TestCase $
+        , testCase "Spaces should become underscores" $
             assertEqual
                 "Spaces should become underscores"
                 "my_data"
                 (sanitize "My Data")
-        , TestCase $
+        , testCase "Punctuation and parentheses should be handled" $
             assertEqual
                 "Punctuation and parentheses should be handled"
                 "distance_km_h"
                 (sanitize "Distance (km/h)")
-        , TestCase $
+        , testCase "Leading digit should be wrapped" $
             assertEqual
                 "Leading digit should be wrapped"
                 "_0_age_"
                 (sanitize "0 Age")
-        , TestCase $
+        , testCase "Valid camelCase should be unchanged" $
             assertEqual
                 "Valid camelCase should be unchanged"
                 "camelCaseStr"
                 (sanitize "camelCaseStr")
-        , TestCase $
+        , testCase "Valid camelCase with invalid characters mixed in" $
             assertEqual
                 "Valid camelCase with invalid characters mixed in"
                 "camelcase_str"
                 (sanitize "camelCase$Str")
-        , TestCase $
+        , testCase "Valid snake_case should remain unchanged" $
             assertEqual
                 "Valid snake_case should remain unchanged"
                 "snake_case_str"
                 (sanitize "snake_case_str")
-        , TestCase $
+        , testCase "Leading digit with snake_case should be wrapped" $
             assertEqual
                 "Leading digit with snake_case should be wrapped"
                 "_12_snake_case_"
                 (sanitize "12_snake_case")
-        , TestCase $
+        , testCase "All symbols should become underscores" $
             assertEqual
                 "All symbols should become underscores"
                 "_____"
@@ -66,9 +66,10 @@ df =
     D.fromNamedColumns
         [("A", DI.fromList [(1 :: Int) .. 10])]
 
-testSum :: Test
+testSum :: TestTree
 testSum =
-    TestCase
+    testCase
+        "testSum"
         ( assertEqual
             "Sum first 10 numbers"
             ( D.fromNamedColumns
@@ -79,8 +80,10 @@ testSum =
             (D.derive "sum" (F.sum (F.col @Int "A")) df)
         )
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ TestLabel "sanitizeIdentifiers" sanitizeIdentifiers
-    , TestLabel "testSum" testSum
-    ]
+    testGroup
+        "DataFrame.Functions tests"
+        [ sanitizeIdentifiers
+        , testSum
+        ]

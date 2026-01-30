@@ -9,7 +9,8 @@ import qualified DataFrame.Internal.Column as DI
 import qualified DataFrame.Internal.DataFrame as D
 
 import Assertions
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 values :: [(T.Text, DI.Column)]
 values =
@@ -22,9 +23,10 @@ values =
 testData :: D.DataFrame
 testData = D.fromNamedColumns values
 
-groupBySingleRowWAI :: Test
+groupBySingleRowWAI :: TestTree
 groupBySingleRowWAI =
-    TestCase
+    testCase
+        "groupBySingleRowWAI "
         ( assertEqual
             "Groups by single column"
             -- We don't yet compare offsets and indices
@@ -32,9 +34,10 @@ groupBySingleRowWAI =
             (D.groupBy ["test1"] testData)
         )
 
-groupByMultipleRowsWAI :: Test
+groupByMultipleRowsWAI :: TestTree
 groupByMultipleRowsWAI =
-    TestCase
+    testCase
+        "groupByMultipleRowsWAI"
         ( assertEqual
             "Groups by single column"
             -- We don't yet compare offsets and indices
@@ -42,18 +45,21 @@ groupByMultipleRowsWAI =
             (D.groupBy ["test1", "test2"] testData)
         )
 
-groupByColumnDoesNotExist :: Test
+groupByColumnDoesNotExist :: TestTree
 groupByColumnDoesNotExist =
-    TestCase
+    testCase
+        "groupByColumnDoesNotExist"
         ( assertExpectException
             "[Error Case]"
             (D.columnNotFound "[\"test0\"]" "groupBy" (D.columnNames testData))
             (print $ D.groupBy ["test0"] testData)
         )
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ TestLabel "groupBySingleRowWAI" groupBySingleRowWAI
-    , TestLabel "groupByMultipleRowsWAI" groupByMultipleRowsWAI
-    , TestLabel "groupByColumnDoesNotExist" groupByColumnDoesNotExist
-    ]
+    testGroup
+        "DataFrame.Operations.GroupBy tests"
+        [ groupBySingleRowWAI
+        , groupByMultipleRowsWAI
+        , groupByColumnDoesNotExist
+        ]

@@ -6,7 +6,8 @@ module Operations.Join where
 import Data.Text (Text)
 import qualified DataFrame as D
 import DataFrame.Operations.Join
-import Test.HUnit
+import Test.Tasty
+import Test.Tasty.HUnit
 
 df1 :: D.DataFrame
 df1 =
@@ -22,11 +23,12 @@ df2 =
         , ("B", D.fromList ["B0" :: Text, "B1", "B2"])
         ]
 
-testInnerJoin :: Test
+testInnerJoin :: TestTree
 testInnerJoin =
-    TestCase
+    testCase
+        "testInnerJoin"
         ( assertEqual
-            "Test inner join with single key"
+            "TestTree inner join with single key"
             ( D.fromNamedColumns
                 [ ("key", D.fromList ["K0" :: Text, "K1", "K2"])
                 , ("A", D.fromList ["A0" :: Text, "A1", "A2"])
@@ -36,11 +38,12 @@ testInnerJoin =
             (D.sortBy [D.Asc "key"] (innerJoin ["key"] df1 df2))
         )
 
-testLeftJoin :: Test
+testLeftJoin :: TestTree
 testLeftJoin =
-    TestCase
+    testCase
+        "testLeftJoin"
         ( assertEqual
-            "Test left join with single key"
+            "TestTree left join with single key"
             ( D.fromNamedColumns
                 [ ("key", D.fromList ["K0" :: Text, "K1", "K2", "K3", "K4", "K5"])
                 , ("A", D.fromList ["A0" :: Text, "A1", "A2", "A3", "A4", "A5"])
@@ -50,11 +53,12 @@ testLeftJoin =
             (D.sortBy [D.Asc "key"] (leftJoin ["key"] df2 df1))
         )
 
-testRightJoin :: Test
+testRightJoin :: TestTree
 testRightJoin =
-    TestCase
+    testCase
+        "testRightJoin"
         ( assertEqual
-            "Test right join with single key"
+            "TestTree right join with single key"
             ( D.fromNamedColumns
                 [ ("key", D.fromList ["K0" :: Text, "K1", "K2"])
                 , ("A", D.fromList ["A0" :: Text, "A1", "A2"])
@@ -82,11 +86,12 @@ studentDf =
         , [D.toAny @Text "Sally", D.toAny @Text "Engineering"]
         ]
 
-testFullOuterJoin :: Test
+testFullOuterJoin :: TestTree
 testFullOuterJoin =
-    TestCase
+    testCase
+        "testFullOuterJoin"
         ( assertEqual
-            "Test full outer join with single key"
+            "TestTree full outer join with single key"
             ( D.fromNamedColumns
                 [
                     ( "Name"
@@ -111,10 +116,12 @@ testFullOuterJoin =
             (D.sortBy [D.Asc "Name"] (fullOuterJoin ["Name"] studentDf staffDf))
         )
 
-tests :: [Test]
+tests :: TestTree
 tests =
-    [ TestLabel "innerJoin" testInnerJoin
-    , TestLabel "leftJoin" testLeftJoin
-    , TestLabel "rightJoin" testRightJoin
-    , TestLabel "fullOuterJoin" testFullOuterJoin
-    ]
+    testGroup
+        "DataFrame.Operations.Join tests"
+        [ testInnerJoin
+        , testLeftJoin
+        , testRightJoin
+        , testFullOuterJoin
+        ]

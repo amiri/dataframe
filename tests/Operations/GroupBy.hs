@@ -26,7 +26,7 @@ testData = D.fromNamedColumns values
 groupBySingleRowWAI :: TestTree
 groupBySingleRowWAI =
     testCase
-        "groupBySingleRowWAI "
+        "groupBySingleRowWAI"
         ( assertEqual
             "Groups by single column"
             -- We don't yet compare offsets and indices

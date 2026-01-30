@@ -13,9 +13,7 @@ import qualified DataFrame.Operations.Typing as D
 
 import Data.Time
 import GenDataFrame ()
-import Test.QuickCheck
 
--- import           TestTree.HUnit
 import Test.Tasty
 import Test.Tasty.HUnit
 

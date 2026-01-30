@@ -28,7 +28,7 @@ testInnerJoin =
     testCase
         "testInnerJoin"
         ( assertEqual
-            "TestTree inner join with single key"
+            "Test inner join with single key"
             ( D.fromNamedColumns
                 [ ("key", D.fromList ["K0" :: Text, "K1", "K2"])
                 , ("A", D.fromList ["A0" :: Text, "A1", "A2"])
@@ -43,7 +43,7 @@ testLeftJoin =
     testCase
         "testLeftJoin"
         ( assertEqual
-            "TestTree left join with single key"
+            "Test left join with single key"
             ( D.fromNamedColumns
                 [ ("key", D.fromList ["K0" :: Text, "K1", "K2", "K3", "K4", "K5"])
                 , ("A", D.fromList ["A0" :: Text, "A1", "A2", "A3", "A4", "A5"])
@@ -58,7 +58,7 @@ testRightJoin =
     testCase
         "testRightJoin"
         ( assertEqual
-            "TestTree right join with single key"
+            "Test right join with single key"
             ( D.fromNamedColumns
                 [ ("key", D.fromList ["K0" :: Text, "K1", "K2"])
                 , ("A", D.fromList ["A0" :: Text, "A1", "A2"])
@@ -91,7 +91,7 @@ testFullOuterJoin =
     testCase
         "testFullOuterJoin"
         ( assertEqual
-            "TestTree full outer join with single key"
+            "Test full outer join with single key"
             ( D.fromNamedColumns
                 [
                     ( "Name"

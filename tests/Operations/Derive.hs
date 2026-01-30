@@ -27,7 +27,7 @@ testData = D.fromNamedColumns values
 deriveWAI :: TestTree
 deriveWAI =
     testCase
-        "deriveWAI "
+        "deriveWAI"
         ( assertEqual
             "derive works with column expression"
             ( Just $

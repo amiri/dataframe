@@ -3,7 +3,7 @@
 {-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
--- TestTree fixtures inspired by csv-spectrum (https://github.com/max-mapper/csv-spectrum)
+-- Test fixtures inspired by csv-spectrum (https://github.com/max-mapper/csv-spectrum)
 
 module Operations.ReadCsv where
 
